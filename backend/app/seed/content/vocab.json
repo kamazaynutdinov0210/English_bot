@@ -1,0 +1,819 @@
+[
+  {
+    "english": "hello",
+    "ipa": "/həˈloʊ/",
+    "ipa_verified": true,
+    "part_of_speech": "interjection",
+    "definition_en": "a greeting",
+    "translations": {
+      "ru": "привет"
+    },
+    "example_en": "Hello! How are you?",
+    "example_translations": {
+      "ru": "Привет! Как дела?"
+    },
+    "cefr_level": "Pre-A1",
+    "topics": [
+      "greetings"
+    ],
+    "emoji": "👋"
+  },
+  {
+    "english": "goodbye",
+    "ipa": "/ˌɡʊdˈbaɪ/",
+    "ipa_verified": true,
+    "part_of_speech": "interjection",
+    "definition_en": "a farewell",
+    "translations": {
+      "ru": "до свидания"
+    },
+    "example_en": "Goodbye, see you tomorrow!",
+    "example_translations": {
+      "ru": "До свидания, увидимся завтра!"
+    },
+    "cefr_level": "Pre-A1",
+    "topics": [
+      "greetings"
+    ],
+    "emoji": "👋"
+  },
+  {
+    "english": "please",
+    "ipa": "/pliːz/",
+    "ipa_verified": true,
+    "part_of_speech": "adverb",
+    "definition_en": "used to be polite",
+    "translations": {
+      "ru": "пожалуйста"
+    },
+    "example_en": "A cup of tea, please.",
+    "example_translations": {
+      "ru": "Чашку чая, пожалуйста."
+    },
+    "cefr_level": "Pre-A1",
+    "topics": [
+      "politeness"
+    ],
+    "emoji": "🙏"
+  },
+  {
+    "english": "thank you",
+    "ipa": "/ˈθæŋk juː/",
+    "ipa_verified": true,
+    "part_of_speech": "phrase",
+    "definition_en": "to say thanks",
+    "translations": {
+      "ru": "спасибо"
+    },
+    "example_en": "Thank you for your help.",
+    "example_translations": {
+      "ru": "Спасибо за помощь."
+    },
+    "cefr_level": "Pre-A1",
+    "topics": [
+      "politeness"
+    ],
+    "emoji": "🙏"
+  },
+  {
+    "english": "yes",
+    "ipa": "/jɛs/",
+    "ipa_verified": true,
+    "part_of_speech": "adverb",
+    "definition_en": "affirmative answer",
+    "translations": {
+      "ru": "да"
+    },
+    "example_en": "Yes, I agree.",
+    "example_translations": {
+      "ru": "Да, я согласен."
+    },
+    "cefr_level": "Pre-A1",
+    "topics": [
+      "basics"
+    ],
+    "emoji": "✅"
+  },
+  {
+    "english": "no",
+    "ipa": "/noʊ/",
+    "ipa_verified": true,
+    "part_of_speech": "adverb",
+    "definition_en": "negative answer",
+    "translations": {
+      "ru": "нет"
+    },
+    "example_en": "No, thank you.",
+    "example_translations": {
+      "ru": "Нет, спасибо."
+    },
+    "cefr_level": "Pre-A1",
+    "topics": [
+      "basics"
+    ],
+    "emoji": "❌"
+  },
+  {
+    "english": "name",
+    "ipa": "/neɪm/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "what you are called",
+    "translations": {
+      "ru": "имя"
+    },
+    "example_en": "What is your name?",
+    "example_translations": {
+      "ru": "Как тебя зовут?"
+    },
+    "cefr_level": "Pre-A1",
+    "topics": [
+      "identity"
+    ],
+    "emoji": "🪪"
+  },
+  {
+    "english": "water",
+    "ipa": "/ˈwɔːtər/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "clear liquid to drink",
+    "translations": {
+      "ru": "вода"
+    },
+    "example_en": "Can I have a glass of water?",
+    "example_translations": {
+      "ru": "Можно стакан воды?"
+    },
+    "cefr_level": "Pre-A1",
+    "topics": [
+      "food"
+    ],
+    "emoji": "💧"
+  },
+  {
+    "english": "apple",
+    "ipa": "/ˈæpəl/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "a round fruit",
+    "translations": {
+      "ru": "яблоко"
+    },
+    "example_en": "She ate a red apple.",
+    "example_translations": {
+      "ru": "Она съела красное яблоко."
+    },
+    "cefr_level": "Pre-A1",
+    "topics": [
+      "food"
+    ],
+    "emoji": "🍎"
+  },
+  {
+    "english": "book",
+    "ipa": "/bʊk/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "something you read",
+    "translations": {
+      "ru": "книга"
+    },
+    "example_en": "This book is interesting.",
+    "example_translations": {
+      "ru": "Эта книга интересная."
+    },
+    "cefr_level": "Pre-A1",
+    "topics": [
+      "education"
+    ],
+    "emoji": "📖"
+  },
+  {
+    "english": "house",
+    "ipa": "/haʊs/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "a building where people live",
+    "translations": {
+      "ru": "дом"
+    },
+    "example_en": "They live in a big house.",
+    "example_translations": {
+      "ru": "Они живут в большом доме."
+    },
+    "cefr_level": "A1",
+    "topics": [
+      "home"
+    ],
+    "emoji": "🏠"
+  },
+  {
+    "english": "school",
+    "ipa": "/skuːl/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "a place for learning",
+    "translations": {
+      "ru": "школа"
+    },
+    "example_en": "The children go to school.",
+    "example_translations": {
+      "ru": "Дети ходят в школу."
+    },
+    "cefr_level": "A1",
+    "topics": [
+      "education"
+    ],
+    "emoji": "🏫"
+  },
+  {
+    "english": "friend",
+    "ipa": "/frɛnd/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "a person you like",
+    "translations": {
+      "ru": "друг"
+    },
+    "example_en": "My friend helps me.",
+    "example_translations": {
+      "ru": "Мой друг мне помогает."
+    },
+    "cefr_level": "A1",
+    "topics": [
+      "people"
+    ],
+    "emoji": "🧑‍🤝‍🧑"
+  },
+  {
+    "english": "family",
+    "ipa": "/ˈfæməli/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "parents and children",
+    "translations": {
+      "ru": "семья"
+    },
+    "example_en": "My family is small.",
+    "example_translations": {
+      "ru": "Моя семья небольшая."
+    },
+    "cefr_level": "A1",
+    "topics": [
+      "people"
+    ],
+    "emoji": "👪"
+  },
+  {
+    "english": "food",
+    "ipa": "/fuːd/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "things you eat",
+    "translations": {
+      "ru": "еда"
+    },
+    "example_en": "The food smells good.",
+    "example_translations": {
+      "ru": "Еда пахнет вкусно."
+    },
+    "cefr_level": "A1",
+    "topics": [
+      "food"
+    ],
+    "emoji": "🍽️"
+  },
+  {
+    "english": "morning",
+    "ipa": "/ˈmɔːrnɪŋ/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "early part of the day",
+    "translations": {
+      "ru": "утро"
+    },
+    "example_en": "Good morning!",
+    "example_translations": {
+      "ru": "Доброе утро!"
+    },
+    "cefr_level": "A1",
+    "topics": [
+      "time"
+    ],
+    "emoji": "🌅"
+  },
+  {
+    "english": "night",
+    "ipa": "/naɪt/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "dark part of the day",
+    "translations": {
+      "ru": "ночь"
+    },
+    "example_en": "I sleep at night.",
+    "example_translations": {
+      "ru": "Я сплю ночью."
+    },
+    "cefr_level": "A1",
+    "topics": [
+      "time"
+    ],
+    "emoji": "🌙"
+  },
+  {
+    "english": "happy",
+    "ipa": "/ˈhæpi/",
+    "ipa_verified": true,
+    "part_of_speech": "adjective",
+    "definition_en": "feeling joy",
+    "translations": {
+      "ru": "счастливый"
+    },
+    "example_en": "I am happy today.",
+    "example_translations": {
+      "ru": "Я сегодня счастлив."
+    },
+    "cefr_level": "A1",
+    "topics": [
+      "feelings"
+    ],
+    "emoji": "😊"
+  },
+  {
+    "english": "sad",
+    "ipa": "/sæd/",
+    "ipa_verified": true,
+    "part_of_speech": "adjective",
+    "definition_en": "feeling unhappy",
+    "translations": {
+      "ru": "грустный"
+    },
+    "example_en": "Don't be sad.",
+    "example_translations": {
+      "ru": "Не грусти."
+    },
+    "cefr_level": "A1",
+    "topics": [
+      "feelings"
+    ],
+    "emoji": "😢"
+  },
+  {
+    "english": "work",
+    "ipa": "/wɝːk/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "a job or task",
+    "translations": {
+      "ru": "работа"
+    },
+    "example_en": "She goes to work.",
+    "example_translations": {
+      "ru": "Она идёт на работу."
+    },
+    "cefr_level": "A1",
+    "topics": [
+      "work"
+    ],
+    "emoji": "💼"
+  },
+  {
+    "english": "travel",
+    "ipa": "/ˈtrævəl/",
+    "ipa_verified": true,
+    "part_of_speech": "verb",
+    "definition_en": "to go to another place",
+    "translations": {
+      "ru": "путешествовать"
+    },
+    "example_en": "I like to travel.",
+    "example_translations": {
+      "ru": "Я люблю путешествовать."
+    },
+    "cefr_level": "A2",
+    "topics": [
+      "travel"
+    ],
+    "emoji": "✈️"
+  },
+  {
+    "english": "weather",
+    "ipa": "/ˈwɛðər/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "how hot/cold/rainy it is",
+    "translations": {
+      "ru": "погода"
+    },
+    "example_en": "The weather is nice today.",
+    "example_translations": {
+      "ru": "Сегодня хорошая погода."
+    },
+    "cefr_level": "A1",
+    "topics": [
+      "nature"
+    ],
+    "emoji": "🌤️"
+  },
+  {
+    "english": "rain",
+    "ipa": "/reɪn/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "water falling from clouds",
+    "translations": {
+      "ru": "дождь"
+    },
+    "example_en": "It's raining.",
+    "example_translations": {
+      "ru": "Идёт дождь."
+    },
+    "cefr_level": "A1",
+    "topics": [
+      "nature"
+    ],
+    "emoji": "🌧️"
+  },
+  {
+    "english": "hotel",
+    "ipa": "/hoʊˈtɛl/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "a place to stay",
+    "translations": {
+      "ru": "отель"
+    },
+    "example_en": "We stayed at a hotel.",
+    "example_translations": {
+      "ru": "Мы остановились в отеле."
+    },
+    "cefr_level": "A2",
+    "topics": [
+      "travel"
+    ],
+    "emoji": "🏨"
+  },
+  {
+    "english": "airport",
+    "ipa": "/ˈɛrpɔːrt/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "a place for planes",
+    "translations": {
+      "ru": "аэропорт"
+    },
+    "example_en": "The bus goes to the airport.",
+    "example_translations": {
+      "ru": "Автобус едет в аэропорт."
+    },
+    "cefr_level": "A2",
+    "topics": [
+      "travel"
+    ],
+    "emoji": "✈️"
+  },
+  {
+    "english": "menu",
+    "ipa": "/ˈmɛnjuː/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "a list of food in a restaurant",
+    "translations": {
+      "ru": "меню"
+    },
+    "example_en": "Can I see the menu?",
+    "example_translations": {
+      "ru": "Можно меню?"
+    },
+    "cefr_level": "A2",
+    "topics": [
+      "food"
+    ],
+    "emoji": "📋"
+  },
+  {
+    "english": "breakfast",
+    "ipa": "/ˈbrɛkfəst/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "first meal of the day",
+    "translations": {
+      "ru": "завтрак"
+    },
+    "example_en": "I eat breakfast at 8.",
+    "example_translations": {
+      "ru": "Я завтракаю в 8."
+    },
+    "cefr_level": "A1",
+    "topics": [
+      "food"
+    ],
+    "emoji": "🍳"
+  },
+  {
+    "english": "conversation",
+    "ipa": "/ˌkɑːnvərˈseɪʃən/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "talk between people",
+    "translations": {
+      "ru": "разговор"
+    },
+    "example_en": "We had a long conversation.",
+    "example_translations": {
+      "ru": "У нас был долгий разговор."
+    },
+    "cefr_level": "A2",
+    "topics": [
+      "communication"
+    ],
+    "emoji": "💬"
+  },
+  {
+    "english": "vocabulary",
+    "ipa": "/vəˈkæbjəlɛri/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "words you know",
+    "translations": {
+      "ru": "словарный запас"
+    },
+    "example_en": "Good vocabulary helps you read.",
+    "example_translations": {
+      "ru": "Хороший словарный запас помогает читать."
+    },
+    "cefr_level": "A2",
+    "topics": [
+      "education"
+    ],
+    "emoji": "📚"
+  },
+  {
+    "english": "grammar",
+    "ipa": "/ˈɡræmər/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "rules of language",
+    "translations": {
+      "ru": "грамматика"
+    },
+    "example_en": "We study grammar.",
+    "example_translations": {
+      "ru": "Мы изучаем грамматику."
+    },
+    "cefr_level": "A2",
+    "topics": [
+      "education"
+    ],
+    "emoji": "✏️"
+  },
+  {
+    "english": "pronunciation",
+    "ipa": "/prəˌnʌnsiˈeɪʃən/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "how words sound",
+    "translations": {
+      "ru": "произношение"
+    },
+    "example_en": "Good pronunciation matters.",
+    "example_translations": {
+      "ru": "Хорошее произношение важно."
+    },
+    "cefr_level": "A2",
+    "topics": [
+      "speaking"
+    ],
+    "emoji": "🗣️"
+  },
+  {
+    "english": "opinion",
+    "ipa": "/əˈpɪnjən/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "what you think",
+    "translations": {
+      "ru": "мнение"
+    },
+    "example_en": "Everyone has an opinion.",
+    "example_translations": {
+      "ru": "У каждого своё мнение."
+    },
+    "cefr_level": "B1",
+    "topics": [
+      "communication"
+    ],
+    "emoji": "💭"
+  },
+  {
+    "english": "experience",
+    "ipa": "/ɪkˈspɪriəns/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "something you did",
+    "translations": {
+      "ru": "опыт"
+    },
+    "example_en": "She has teaching experience.",
+    "example_translations": {
+      "ru": "У неё опыт преподавания."
+    },
+    "cefr_level": "B1",
+    "topics": [
+      "work"
+    ],
+    "emoji": "🧩"
+  },
+  {
+    "english": "environment",
+    "ipa": "/ɪnˈvaɪrənmənt/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "natural world around us",
+    "translations": {
+      "ru": "окружающая среда"
+    },
+    "example_en": "We must protect the environment.",
+    "example_translations": {
+      "ru": "Мы должны беречь окружающую среду."
+    },
+    "cefr_level": "B1",
+    "topics": [
+      "nature"
+    ],
+    "emoji": "🌍"
+  },
+  {
+    "english": "decision",
+    "ipa": "/dɪˈsɪʒən/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "a choice you make",
+    "translations": {
+      "ru": "решение"
+    },
+    "example_en": "Making a decision is hard.",
+    "example_translations": {
+      "ru": "Принимать решение трудно."
+    },
+    "cefr_level": "B1",
+    "topics": [
+      "work"
+    ],
+    "emoji": "⚖️"
+  },
+  {
+    "english": "solution",
+    "ipa": "/səˈluːʃən/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "answer to a problem",
+    "translations": {
+      "ru": "решение, выход"
+    },
+    "example_en": "We found a solution.",
+    "example_translations": {
+      "ru": "Мы нашли решение."
+    },
+    "cefr_level": "B1",
+    "topics": [
+      "work"
+    ],
+    "emoji": "🧩"
+  },
+  {
+    "english": "responsible",
+    "ipa": "/rɪˈspɑːnsəbəl/",
+    "ipa_verified": true,
+    "part_of_speech": "adjective",
+    "definition_en": "having duty",
+    "translations": {
+      "ru": "ответственный"
+    },
+    "example_en": "He is responsible for the team.",
+    "example_translations": {
+      "ru": "Он отвечает за команду."
+    },
+    "cefr_level": "B1",
+    "topics": [
+      "work"
+    ],
+    "emoji": "🧑‍💼"
+  },
+  {
+    "english": "challenge",
+    "ipa": "/ˈtʃælɪndʒ/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "a difficult task",
+    "translations": {
+      "ru": "вызов, трудность"
+    },
+    "example_en": "Learning is a challenge.",
+    "example_translations": {
+      "ru": "Обучение — это вызов."
+    },
+    "cefr_level": "B1",
+    "topics": [
+      "education"
+    ],
+    "emoji": "🏔️"
+  },
+  {
+    "english": "achieve",
+    "ipa": "/əˈtʃiːv/",
+    "ipa_verified": true,
+    "part_of_speech": "verb",
+    "definition_en": "to succeed in doing",
+    "translations": {
+      "ru": "достигать"
+    },
+    "example_en": "She achieved her goal.",
+    "example_translations": {
+      "ru": "Она достигла цели."
+    },
+    "cefr_level": "B2",
+    "topics": [
+      "work"
+    ],
+    "emoji": "🎯"
+  },
+  {
+    "english": "evidence",
+    "ipa": "/ˈɛvɪdəns/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "proof",
+    "translations": {
+      "ru": "доказательство"
+    },
+    "example_en": "There is no evidence.",
+    "example_translations": {
+      "ru": "Доказательств нет."
+    },
+    "cefr_level": "B2",
+    "topics": [
+      "education"
+    ],
+    "emoji": "🔍"
+  },
+  {
+    "english": "significant",
+    "ipa": "/sɪɡˈnɪfɪkənt/",
+    "ipa_verified": true,
+    "part_of_speech": "adjective",
+    "definition_en": "important",
+    "translations": {
+      "ru": "значительный"
+    },
+    "example_en": "A significant change occurred.",
+    "example_translations": {
+      "ru": "Произошло значительное изменение."
+    },
+    "cefr_level": "B2",
+    "topics": [
+      "education"
+    ],
+    "emoji": "📈"
+  },
+  {
+    "english": "perspective",
+    "ipa": "/pərˈspɛktɪv/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "a way of seeing things",
+    "translations": {
+      "ru": "точка зрения"
+    },
+    "example_en": "Consider another perspective.",
+    "example_translations": {
+      "ru": "Рассмотрите другую точку зрения."
+    },
+    "cefr_level": "B2",
+    "topics": [
+      "communication"
+    ],
+    "emoji": "🔭"
+  },
+  {
+    "english": "approach",
+    "ipa": "/əˈproʊtʃ/",
+    "ipa_verified": true,
+    "part_of_speech": "noun",
+    "definition_en": "a way of doing",
+    "translations": {
+      "ru": "подход"
+    },
+    "example_en": "We need a new approach.",
+    "example_translations": {
+      "ru": "Нужен новый подход."
+    },
+    "cefr_level": "B2",
+    "topics": [
+      "work"
+    ],
+    "emoji": "🧭"
+  }
+]

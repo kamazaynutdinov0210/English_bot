@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360" role="img" aria-label="grammar">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#fff2e0"/><stop offset="100%" stop-color="#ffd9a8"/></linearGradient></defs>
+  <rect width="480" height="360" rx="28" fill="url(#g)"/>
+  <text x="240.0" y="140" font-size="96" text-anchor="middle" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">✏️</text>
+  <text x="240.0" y="212" font-size="23" text-anchor="middle" fill="#5a3a12" font-family="Segoe UI,Roboto,Helvetica,Arial,sans-serif">We study grammar.</text>
+  <text x="240.0" y="334" font-size="26" font-weight="700" text-anchor="middle" fill="#5a3a12" font-family="Segoe UI,Roboto,Helvetica,Arial,sans-serif">grammar</text>
+</svg>

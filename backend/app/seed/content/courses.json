@@ -1,0 +1,93 @@
+{
+  "courses": [
+    {
+      "slug": "starting-english-a1",
+      "title": "Starting English (A1)",
+      "description": "First steps: greetings, simple sentences, everyday topics.",
+      "cefr_level": "A1",
+      "topic": "foundations",
+      "order_index": 1,
+      "status": "published",
+      "source": "original",
+      "license": "original-for-project",
+      "lessons": [
+        {
+          "slug": "hello-and-introduce",
+          "title": "Hello and introducing yourself",
+          "learning_objective": "Greet someone and say your name.",
+          "description": "Simple greetings and 'My name is…'.",
+          "cefr_level": "A1",
+          "topic": "greetings",
+          "duration_seconds": 25,
+          "order_index": 1,
+          "status": "published",
+          "min_watch_ratio": 0.5,
+          "require_quiz_pass": true,
+          "quiz_pass_ratio": 0.5,
+          "transcript": "Hello! My name is Sam. What is your name? Hi, I am Alex. Nice to meet you. Nice to meet you too.",
+          "subtitles": {"tracks": [{"lang": "en", "label": "English", "content": "1\n00:00:00.000 --> 00:00:05.000\nHello! My name is Sam.\n\n2\n00:00:05.000 --> 00:00:12.000\nWhat is your name? Hi, I am Alex. Nice to meet you.\n"}]},
+          "vocabulary": ["hello", "name", "friend"],
+          "video": {"provider": "direct", "url": "/seed-assets/video/lesson_hello.mp4", "duration_seconds": 25, "source": "original", "license": "original-for-project"},
+          "questions": [
+            {"question_type": "multiple_choice", "prompt": "How does Sam introduce himself?", "content_json": {"options": ["My name is Sam.", "My name is Alex.", "I am hungry.", "Goodbye."]}, "correct_answer": "My name is Sam.", "explanation": "Sam says 'My name is Sam.'", "order_index": 1},
+            {"question_type": "gap_fill", "prompt": "Fill in: 'What is your ___?'", "content_json": {}, "correct_answer": "name", "explanation": "We ask 'What is your name?'", "order_index": 2},
+            {"question_type": "multiple_choice", "prompt": "What is a polite reply to 'Nice to meet you'?", "content_json": {"options": ["Nice to meet you too.", "I am sad.", "Good night.", "Thank you for the food."]}, "correct_answer": "Nice to meet you too.", "explanation": "Reply with 'Nice to meet you too.'", "order_index": 3}
+          ]
+        },
+        {
+          "slug": "this-and-that",
+          "title": "This, that, these, those",
+          "learning_objective": "Point to things near and far.",
+          "cefr_level": "A1",
+          "topic": "demonstratives",
+          "duration_seconds": 22,
+          "order_index": 2,
+          "status": "published",
+          "min_watch_ratio": 0.5,
+          "require_quiz_pass": true,
+          "quiz_pass_ratio": 0.5,
+          "transcript": "This is a book. That is a pen. These are apples. Those are birds. This and these are near. That and those are far.",
+          "vocabulary": ["book", "apple"],
+          "video": {"provider": "direct", "url": "/seed-assets/video/lesson_this_that.mp4", "duration_seconds": 22, "source": "original", "license": "original-for-project"},
+          "questions": [
+            {"question_type": "multiple_choice", "prompt": "Which word means 'near, singular'?", "content_json": {"options": ["this", "that", "these", "those"]}, "correct_answer": "this", "explanation": "'This' = near, singular.", "order_index": 1},
+            {"question_type": "multiple_choice", "prompt": "'Those' is used for…", "content_json": {"options": ["far, plural", "near, plural", "far, singular", "near, singular"]}, "correct_answer": "far, plural", "explanation": "'Those' = far, plural.", "order_index": 2}
+          ]
+        }
+      ]
+    },
+    {
+      "slug": "everyday-english-a2",
+      "title": "Everyday English (A2)",
+      "description": "Routines, past events, plans.",
+      "cefr_level": "A2",
+      "topic": "daily-life",
+      "order_index": 2,
+      "status": "published",
+      "source": "original",
+      "license": "original-for-project",
+      "lessons": [
+        {
+          "slug": "past-simple",
+          "title": "Talking about yesterday (past simple)",
+          "learning_objective": "Describe what you did.",
+          "cefr_level": "A2",
+          "topic": "grammar",
+          "duration_seconds": 24,
+          "order_index": 1,
+          "status": "published",
+          "min_watch_ratio": 0.5,
+          "require_quiz_pass": true,
+          "quiz_pass_ratio": 0.5,
+          "transcript": "I played football yesterday. She went to work. They did not study. Did you see the film? Regular verbs add -ed. 'Went' is the past of 'go'.",
+          "vocabulary": ["work", "travel"],
+          "video": {"provider": "direct", "url": "/seed-assets/video/lesson_past.mp4", "duration_seconds": 24, "source": "original", "license": "original-for-project"},
+          "questions": [
+            {"question_type": "multiple_choice", "prompt": "Past simple of 'go'?", "content_json": {"options": ["went", "goed", "gone", "go"]}, "correct_answer": "went", "explanation": "Past of go is went.", "order_index": 1},
+            {"question_type": "multiple_choice", "prompt": "Regular past adds…", "content_json": {"options": ["-ed", "-ing", "-s", "-er"]}, "correct_answer": "-ed", "explanation": "Regular past adds -ed.", "order_index": 2}
+          ]
+        }
+      ]
+    }
+  ]
+}

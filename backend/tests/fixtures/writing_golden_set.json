@@ -1,0 +1,65 @@
+[
+  {
+    "id": "golden-short-message-001",
+    "task": {
+      "task_type": "short_message",
+      "cefr_level": "A2",
+      "instruction": "Write a short message (30-50 words) to a friend saying you can't meet tomorrow and suggest another day.",
+      "recommended_word_count_min": 30,
+      "recommended_word_count_max": 60
+    },
+    "essay": "Hi, I can't meet tomorrow. Sorry. Can we meet on Friday at three? Thanks.",
+    "expected": {
+      "criteria": {
+        "task_achievement": 1.0,
+        "coherence_cohesion": 2.0,
+        "grammar_range_accuracy": 2.0,
+        "lexical_resource": 2.0,
+        "mechanics": 3.0
+      },
+      "overall_score": 2.0
+    }
+  },
+  {
+    "id": "golden-short-message-002",
+    "task": {
+      "task_type": "short_message",
+      "cefr_level": "A2",
+      "instruction": "Write a short message (30-50 words) to a friend saying you can't meet tomorrow and suggest another day.",
+      "recommended_word_count_min": 30,
+      "recommended_word_count_max": 60
+    },
+    "essay": "Hi Sam, I am sorry, I cannot meet tomorrow. My grandmother is sick, so I will be busy. Can we please meet on Saturday instead? I hope you can. Thanks.",
+    "expected": {
+      "criteria": {
+        "task_achievement": 3.0,
+        "coherence_cohesion": 3.5,
+        "grammar_range_accuracy": 3.0,
+        "lexical_resource": 2.5,
+        "mechanics": 4.0
+      },
+      "overall_score": 3.2
+    }
+  },
+  {
+    "id": "golden-short-message-003",
+    "task": {
+      "task_type": "short_message",
+      "cefr_level": "A1",
+      "instruction": "Write a short message (20-40 words) saying you are late for a friend's plans and why.",
+      "recommended_word_count_min": 20,
+      "recommended_word_count_max": 40
+    },
+    "essay": "Hi! I am so sorry I am late. The bus broke down. I will be there in ten minutes. Please wait for me. Thanks for waiting!",
+    "expected": {
+      "criteria": {
+        "task_achievement": 2.5,
+        "coherence_cohesion": 2.5,
+        "grammar_range_accuracy": 2.5,
+        "lexical_resource": 2.0,
+        "mechanics": 2.0
+      },
+      "overall_score": 2.3
+    }
+  }
+]

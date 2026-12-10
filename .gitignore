@@ -1,0 +1,41 @@
+# --- Secrets (NEVER commit) ---
+.env
+.env.*
+!.env.example
+.env.bak
+*.pem
+*.key
+
+# --- Python ---
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+.coverage
+htmlcov/
+
+# --- Node / frontend ---
+node_modules/
+frontend/dist/
+dist/
+**/tsconfig.tsbuildinfo
+npm-debug.log*
+
+# --- Databases & runtime data ---
+*.db
+*.sqlite3
+backend/english_bot.db
+media/
+backend/media/
+private_audio/
+backend/private_audio/
+
+# --- Logs / OS / editors ---
+*.log
+.DS_Store
+.vscode/
+.idea/

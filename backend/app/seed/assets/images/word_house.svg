@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="480" height="360" viewBox="0 0 480 360" role="img" aria-label="house">
+  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#e6fbfa"/><stop offset="100%" stop-color="#b6eeeb"/></linearGradient></defs>
+  <rect width="480" height="360" rx="28" fill="url(#g)"/>
+  <text x="240.0" y="190" font-size="150" text-anchor="middle" font-family="Apple Color Emoji,Segoe UI Emoji,Noto Color Emoji,sans-serif">🏠</text>
+  <text x="240.0" y="272" font-size="40" font-weight="700" text-anchor="middle" fill="#144a48" font-family="Segoe UI,Roboto,Helvetica,Arial,sans-serif">house</text>
+  <text x="240.0" y="312" font-size="22" text-anchor="middle" fill="#144a48" opacity="0.75" font-family="Segoe UI,Roboto,Helvetica,Arial,sans-serif">a building where people live</text>
+</svg>

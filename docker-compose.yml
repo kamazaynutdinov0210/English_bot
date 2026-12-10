@@ -1,0 +1,102 @@
+name: english-telegram
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-english}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-english}
+      POSTGRES_DB: ${POSTGRES_DB:-english}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-english}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-english}:${POSTGRES_PASSWORD:-english}@postgres:5432/${POSTGRES_DB:-english}
+      SECRET_KEY: ${SECRET_KEY:-change-me-dev-secret-32chars-min}
+      BOT_TOKEN: ${BOT_TOKEN:-}
+      MINIAPP_URL: ${MINIAPP_URL:-http://localhost:5173}
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-http://localhost:8000}
+      MEDIA_DIR: /app/media
+      WRITING_EVAL_PROVIDER: ${WRITING_EVAL_PROVIDER:-offline}
+      LLM_API_BASE: ${LLM_API_BASE:-}
+      LLM_API_KEY: ${LLM_API_KEY:-}
+      LLM_MODEL: ${LLM_MODEL:-}
+    volumes:
+      - media:/app/media
+    ports:
+      - "8000:8000"
+    entrypoint: ["/app/docker-entrypoint.sh"]
+    command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
+    # NOTE: copy docker-entrypoint.sh into image in Dockerfile for real use
+
+  bot:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-english}:${POSTGRES_PASSWORD:-english}@postgres:5432/${POSTGRES_DB:-english}
+      SECRET_KEY: ${SECRET_KEY:-change-me-dev-secret-32chars-min}
+      BOT_TOKEN: ${BOT_TOKEN:-}
+      BOT_MODE: ${BOT_MODE:-polling}
+      MINIAPP_URL: ${MINIAPP_URL:-http://localhost:5173}
+      WEBHOOK_URL: ${WEBHOOK_URL:-}
+      WEBHOOK_SECRET: ${WEBHOOK_SECRET:-}
+    volumes:
+      - media:/app/media
+    command: ["python", "-m", "app.bot.runner"]
+
+  worker:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      APP_ENV: ${APP_ENV:-development}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-english}:${POSTGRES_PASSWORD:-english}@postgres:5432/${POSTGRES_DB:-english}
+      SECRET_KEY: ${SECRET_KEY:-change-me-dev-secret-32chars-min}
+      BOT_TOKEN: ${BOT_TOKEN:-}
+      MEDIA_DIR: /app/media
+    volumes:
+      - media:/app/media
+    command: ["python", "-m", "app.worker.main"]
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE: /api
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "5173:80"
+
+volumes:
+  pgdata:
+  media:

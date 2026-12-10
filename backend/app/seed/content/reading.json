@@ -1,0 +1,45 @@
+[
+  {
+    "slug": "a-day-at-the-market-a1",
+    "title": "A day at the market",
+    "cefr_level": "A1",
+    "topic": "daily-life",
+    "material_type": "article",
+    "text": "On Saturday, Leo goes to the market. He buys apples, bread, and cheese. The seller is friendly. Leo pays and walks home. He makes a sandwich for lunch.",
+    "status": "published",
+    "questions": [
+      {"question_type": "multiple_choice", "prompt": "What day does Leo go to the market?", "content_json": {"options": ["Saturday", "Sunday", "Monday", "Friday"]}, "correct_answer": "Saturday", "explanation": "The text says 'On Saturday'.", "subskill": "detail"},
+      {"question_type": "multiple_choice", "prompt": "What does Leo buy?", "content_json": {"options": ["apples, bread, cheese", "a car", "a book", "water"]}, "correct_answer": "apples, bread, cheese", "explanation": "He buys apples, bread, and cheese.", "subskill": "detail"},
+      {"question_type": "true_false", "prompt": "Leo makes a sandwich for lunch.", "content_json": {}, "correct_answer": "true", "explanation": "He makes a sandwich for lunch.", "subskill": "detail"},
+      {"question_type": "word_in_context", "prompt": "What does 'friendly' mean here?", "content_json": {"options": ["kind", "angry", "tired", "late"]}, "correct_answer": "kind", "explanation": "A friendly seller is kind.", "subskill": "word_in_context"}
+    ]
+  },
+  {
+    "slug": "learning-a-new-skill-b1",
+    "title": "Learning a new skill",
+    "cefr_level": "B1",
+    "topic": "education",
+    "material_type": "article",
+    "text": "Learning a new skill takes patience. Maya wanted to speak English well, so she practised a little every day. At first it was difficult, but she kept going. After a few months, she could hold a simple conversation. Her friends were surprised. Maya explained that regular practice mattered more than natural talent.",
+    "status": "published",
+    "questions": [
+      {"question_type": "main_idea", "prompt": "What is the main idea?", "content_json": {"options": ["Regular practice helps you improve", "Natural talent is most important", "Maya gave up", "Learning is always easy"]}, "correct_answer": "Regular practice helps you improve", "explanation": "The text argues regular practice beats natural talent.", "subskill": "main_idea"},
+      {"question_type": "inference", "prompt": "Maya's friends were surprised because…", "content_json": {"options": ["she improved a lot", "she forgot English", "she moved away", "she stopped studying"]}, "correct_answer": "she improved a lot", "explanation": "She could now hold a conversation.", "subskill": "inference"},
+      {"question_type": "true_false_not_given", "prompt": "Maya has natural talent for languages.", "content_json": {}, "correct_answer": "not given", "explanation": "The text says talent matters less; it never says she has it. 'Not given' = the text doesn't say.", "subskill": "true_false_not_given"}
+    ]
+  },
+  {
+    "slug": "city-or-countryside-b2",
+    "title": "City or countryside?",
+    "cefr_level": "B2",
+    "topic": "opinion",
+    "material_type": "essay",
+    "text": "People often argue that cities offer more opportunities, but the costs are rising. Housing in central areas has become unaffordable for many young families, and commuting times consume hours each week. Meanwhile, the countryside offers cleaner air and a slower pace, though it can lack good schools and public transport. A balanced view is that the choice depends on career, budget, and lifestyle. Neither option is universally superior; what matters is matching a place to personal priorities.",
+    "status": "published",
+    "questions": [
+      {"question_type": "position", "prompt": "What is the author's position on city vs countryside?", "content_json": {"options": ["Cities are always better", "Countryside is always better", "Neither is universally superior", "People should move"]}, "correct_answer": "Neither is universally superior", "explanation": "The author says it depends on priorities.", "subskill": "position"},
+      {"question_type": "multiple_choice", "prompt": "Which is listed as a city disadvantage?", "content_json": {"options": ["Unaffordable housing", "Cleaner air", "Slower pace", "More nature"]}, "correct_answer": "Unaffordable housing", "explanation": "Rising housing costs are a city cost.", "subskill": "detail"},
+      {"question_type": "multiple_choice", "prompt": "Which is listed as a countryside disadvantage?", "content_json": {"options": ["Poor transport / fewer schools", "High housing cost", "Noisy", "Crowded"]}, "correct_answer": "Poor transport / fewer schools", "explanation": "Countryside may lack transport and schools.", "subskill": "detail"}
+    ]
+  }
+]

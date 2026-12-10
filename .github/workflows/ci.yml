@@ -1,0 +1,127 @@
+name: CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend (tests, lint, types, migrations)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+
+      - name: Install backend dependencies
+        run: pip install -e ".[dev]"
+
+      - name: Lint (ruff)
+        run: ruff check app tests
+
+      - name: Type check (mypy)
+        run: mypy app
+
+      - name: Tests (pytest)
+        run: python -m pytest -p no:warnings -q
+        env:
+          APP_ENV: test
+          BOT_TOKEN: "123456:CI_TOKEN"
+          SECRET_KEY: "ci-secret-key-ci-secret-key-32b"
+          DATABASE_URL: "sqlite+aiosqlite:///:memory:"
+          MINIAPP_URL: "http://localhost:5173"
+
+      - name: Migrations apply cleanly on PostgreSQL
+        services:
+          postgres:
+            image: postgres:16-alpine
+            env:
+              POSTGRES_USER: english
+              POSTGRES_PASSWORD: english
+              POSTGRES_DB: english
+            ports:
+              - 5432:5432
+            options: >-
+              --health-cmd pg_isready
+              --health-interval 10s
+              --health-timeout 5s
+              --health-retries 5
+        env:
+          DATABASE_URL: "postgresql+asyncpg://english:english@localhost:5432/english"
+          APP_ENV: test
+          BOT_TOKEN: "123456:CI_TOKEN"
+          SECRET_KEY: "ci-secret-key-ci-secret-key-32b"
+          MINIAPP_URL: "http://localhost:5173"
+        run: |
+          pip install asyncpg
+          # Full cycle: the downgrade must actually remove the schema, including
+          # PostgreSQL ENUM types (they are standalone objects and do NOT go
+          # away with their tables). A leftover type breaks the next upgrade.
+          alembic upgrade head
+          alembic downgrade base
+          alembic upgrade head
+          alembic downgrade base
+          alembic upgrade head
+          # Nothing may be left behind after a full downgrade.
+          LEFT=$(psql "postgresql://english:english@localhost:5432/english" -tAc \
+            "select count(*) from pg_tables where schemaname='public' and tablename <> 'alembic_version'")
+          if [ "$LEFT" != "0" ]; then
+            echo "::error::tables left after downgrade base: $LEFT"; exit 1
+          fi
+          LEFT_TYPES=$(psql "postgresql://english:english@localhost:5432/english" -tAc \
+            "select count(*) from pg_type t join pg_namespace n on n.oid=t.typnamespace where t.typtype='e' and n.nspname='public'")
+          if [ "$LEFT_TYPES" != "0" ]; then
+            echo "::error::enum types left after downgrade base: $LEFT_TYPES"; exit 1
+          fi
+          echo "migration up/down/up cycle is clean"
+
+  frontend:
+    name: Frontend (type check + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Type check + production build
+        run: npm run build
+
+  secrets:
+    name: Secret scan (no real credentials committed)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Ensure .env is not committed and .env.example holds no secrets
+        run: |
+          set -e
+          if git ls-files --error-unmatch .env >/dev/null 2>&1; then
+            echo "::error::.env must not be tracked by git"; exit 1
+          fi
+          if grep -E '^[A-Z_]+=.+' .env.example | grep -Ev '(= *$|change-me|your-|123456:CI_TOKEN|postgresql\+asyncpg://english:english@localhost)' | grep -qE '^[A-Z_]*(TOKEN|KEY|SECRET|PASSWORD)[A-Z_]*=.+'; then
+            echo "::error::possible secret value found in .env.example"; exit 1
+          fi
+          echo "no tracked .env and no obvious secrets in .env.example"

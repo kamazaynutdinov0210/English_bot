@@ -1,0 +1,9 @@
+__pycache__
+*.pyc
+.venv
+tests
+*.db
+.pytest_cache
+.mypy_cache
+.ruff_cache
+app/seed/assets/*.pyc
