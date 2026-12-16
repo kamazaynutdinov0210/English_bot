@@ -26,6 +26,7 @@ def test_settings_normalizes_env_database_url(monkeypatch: pytest.MonkeyPatch) -
 
 def test_production_check_runs_in_bot_and_worker_entry_points() -> None:
     import inspect
+
     from app.bot import runner
     from app.worker import main as worker
 
