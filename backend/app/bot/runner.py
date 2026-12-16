@@ -14,6 +14,7 @@ logger = logging.getLogger("bot")
 
 async def amain() -> None:
     settings = get_settings()
+    settings.validate_production()  # fail fast on unsafe production config
     if not settings.bot_token:
         raise RuntimeError("BOT_TOKEN is required to run the bot")
     bot = create_bot(settings.bot_token)

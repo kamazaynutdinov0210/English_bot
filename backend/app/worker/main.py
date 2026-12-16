@@ -31,6 +31,7 @@ async def run_once() -> dict:
 
 async def amain() -> None:
     settings = get_settings()
+    settings.validate_production()  # fail fast on unsafe production config
     if not settings.bot_token:
         raise RuntimeError("BOT_TOKEN is required for the notification worker")
     logger.info("scheduler started; interval=%ss", settings.scheduler_interval_seconds)

@@ -1,7 +1,7 @@
 #!/bin/sh
+# Local Docker Compose entrypoint for the API: run the release step
+# (migrations + idempotent seed), then exec the given command.
+# Any migration failure stops the container instead of starting on a stale schema.
 set -e
-# run migrations then seed (idempotent), then exec the given command
-cd /app
-python -m alembic upgrade head || true
-python -m app.cli seed || true
+/app/release.sh
 exec "$@"

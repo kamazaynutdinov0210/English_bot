@@ -9,10 +9,26 @@ from __future__ import annotations
 from functools import lru_cache
 from typing import Literal
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 AppEnv = Literal["development", "test", "production"]
 BotMode = Literal["polling", "webhook", "disabled"]
+
+
+def normalize_database_url(url: str) -> str:
+    """Force the async driver SQLAlchemy needs.
+
+    Hosting providers (Render, Heroku, Neon, ...) hand out ``postgres://`` or
+    ``postgresql://`` URLs, which SQLAlchemy would open with the sync psycopg2
+    driver (not installed). Rewrite them to ``postgresql+asyncpg://``. URLs that
+    already name a driver (``postgresql+asyncpg://``, ``sqlite+aiosqlite://``)
+    are returned unchanged.
+    """
+    for prefix in ("postgres://", "postgresql://"):
+        if url.startswith(prefix):
+            return "postgresql+asyncpg://" + url[len(prefix):]
+    return url
 
 
 class Settings(BaseSettings):
@@ -34,6 +50,11 @@ class Settings(BaseSettings):
     database_url: str = "sqlite+aiosqlite:///./english_bot.db"
     # asyncpg example: postgresql+asyncpg://user:pass@localhost:5432/english
     db_echo: bool = False
+
+    @field_validator("database_url")
+    @classmethod
+    def _normalize_database_url(cls, v: str) -> str:
+        return normalize_database_url(v)
 
     # --- Telegram -------------------------------------------------------
     bot_token: str = ""  # required to run the bot; never sent to frontend

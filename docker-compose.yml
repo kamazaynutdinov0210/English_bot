@@ -44,7 +44,6 @@ services:
       - "8000:8000"
     entrypoint: ["/app/docker-entrypoint.sh"]
     command: ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000"]
-    # NOTE: copy docker-entrypoint.sh into image in Dockerfile for real use
 
   bot:
     build:

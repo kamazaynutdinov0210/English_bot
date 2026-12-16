@@ -83,6 +83,7 @@ Severity is the impact on a Render deployment.
 | F11 | Low | **No-op frontend lint script.** `npm run lint` is `eslint . \|\| true`, but eslint is not a dependency, so the script does nothing. | `frontend/package.json` | verified |
 | F12 | Info | **No LICENSE file.** The README asserts original content but grants no licence. This is the owner's decision; do not invent one. | repo root | verified |
 | F13 | Info | **The CI secret scan is minimal.** It is a pattern grep of `.env.example` plus a tracked-`.env` check, with no history scan (e.g. gitleaks) and no dependency audit (`pip-audit`, `npm audit`). | `ci.yml` | verified |
+| F15 | **High** | **Migrations never ran in Docker.** `python -m alembic` fails in this project: `backend/alembic/` (the migrations folder) has an `__init__.py` and shadows the installed Alembic package. The old entrypoint used exactly that command, and `\|\| true` hid the error, so in Docker the schema was never migrated by the entrypoint. Use the `alembic` console script (as CI does). | Reproduced: `python -m alembic upgrade head` → `No module named alembic.__main__` | verified |
 | F14 | Info | **Bundled seed audio is large** (`.wav`), which inflates every image. Acceptable for now. | `backend/app/seed/assets/audio` | verified |
 ### Positive findings (verified)
 - Telegram `initData` HMAC is checked server-side. The bot token never reaches the frontend (`frontend/src/api/client.ts` only sends a Bearer session token).
@@ -94,7 +95,24 @@ Severity is the impact on a Render deployment.
 
 ---
 
-## 5. Not checked / blocked
+## 5. Fixes applied on branch `claude/deployment-audit`
+
+| Finding | Fix | Evidence |
+|---|---|---|
+| F2 | `normalize_database_url()` in `config.py`, also used by `alembic/env.py` | New tests in `tests/test_database_url.py`; Alembic upgraded a real Postgres 16 DB from a `postgresql://` URL |
+| F3, F15 | New `backend/release.sh` (`set -eu`, `alembic upgrade head`, seed); entrypoint calls it without `\|\| true`; Render runs it as the pre-deploy command | Ran twice on Postgres 16: migrated to head; second seed added 0 rows |
+| F4 | Dockerfile installs dependencies read from `pyproject.toml` | Extraction command run locally. `docker build` **not run** (no Docker here) |
+| F5 | `FORWARDED_ALLOW_IPS=*` on the Render API (read by uvicorn) | Local run: two `X-Forwarded-For` IPs got separate 20/min `/auth` buckets |
+| F7 | New `docs/deployment/*` docs; warning banner on `docs/PRODUCTION_DEPLOYMENT.md` | — |
+| F8 | `.env.example` → `STRICT_INIT_DATA_REPLAY` | — |
+| F9 | `validate_production()` in the bot and worker entry points | Bot and worker exit with `Unsafe production configuration` on a short key |
+| — | `render.yaml`, `frontend/vercel.json` | Both parse. Applying them on Render/Vercel is **blocked** (owner accounts) |
+
+Still open: F1 (webhook route), F6 (media needs a disk or R2), F10 (no scheduler lock), F11, F12 (licence: owner decision), F13.
+
+After the fixes: `pytest` 151 passed, 2 skipped; `ruff` and `mypy` clean; `npm run build` passes.
+
+## 6. Not checked / blocked
 - **Blocked:** a real Telegram run, a Render/Vercel deploy and restart-persistence tests. These need the owner's bot token and provider accounts.
 - **Blocked:** pushing changes to GitHub. This session has read-only access to the repository.
 - **Not checked:** full git history for leaked secrets (depth-1 clone); `docker build`; the Postgres migration cycle locally (CI covers it); load or concurrency behaviour.

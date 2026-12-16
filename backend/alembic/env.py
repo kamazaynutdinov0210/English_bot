@@ -21,6 +21,7 @@ from sqlalchemy import pool
 from sqlalchemy.engine import Connection
 from sqlalchemy.ext.asyncio import async_engine_from_config
 
+from app.config import normalize_database_url
 from app.models import Base
 
 config = context.config
@@ -30,6 +31,8 @@ if config.config_file_name is not None:
 
 # allow `alembic -x db=...` or env var
 url = os.environ.get("DATABASE_URL") or config.get_main_option("sqlalchemy.url")
+if url:
+    url = normalize_database_url(url)
 if url:
     config.set_main_option("sqlalchemy.url", url)
 

@@ -1,0 +1,22 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "vite",
+  "installCommand": "npm ci",
+  "buildCommand": "npm run build",
+  "outputDirectory": "dist",
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://REPLACE-WITH-RENDER-API-HOST.onrender.com/api/:path*" },
+    { "source": "/media/:path*", "destination": "https://REPLACE-WITH-RENDER-API-HOST.onrender.com/media/:path*" },
+    { "source": "/seed-assets/:path*", "destination": "https://REPLACE-WITH-RENDER-API-HOST.onrender.com/seed-assets/:path*" },
+    { "source": "/((?!api/|media/|seed-assets/|assets/).*)", "destination": "/index.html" }
+  ],
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+      ]
+    }
+  ]
+}

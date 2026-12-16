@@ -1,0 +1,129 @@
+# Render Blueprint for English_bot.
+# Docs: docs/deployment/render.md · Variables: docs/deployment/environment-variables.md
+#
+# 1 Web Service (API) + 2 Background Workers (bot, scheduler) + 1 PostgreSQL.
+# Keep the bot and the scheduler at EXACTLY ONE instance each: two polling bots
+# on one token make Telegram return 409 Conflict.
+# Variables marked `sync: false` are entered in the Render dashboard on first
+# apply. Never commit their values.
+# Background Workers and pre-deploy commands need a paid instance type; check
+# current Render pricing before applying.
+
+databases:
+  - name: english-bot-db
+    databaseName: english
+    user: english
+    region: frankfurt
+    # plan: choose in the dashboard (the free plan expires; do not use it for real users)
+
+services:
+  # ---------------------------------------------------------------- API
+  - type: web
+    name: english-bot-api
+    runtime: docker
+    region: frankfurt
+    plan: starter
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    # Migrations + idempotent seed run once per deploy, before the new version
+    # takes traffic. A failure aborts the deploy and keeps the old version live.
+    preDeployCommand: /app/release.sh
+    healthCheckPath: /health/ready
+    numInstances: 1          # in-memory rate limiter: single instance only
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: PORT
+        value: "8000"        # the Dockerfile CMD binds uvicorn to :8000
+      # Uvicorn reads this: trust X-Forwarded-For from Render's proxy so the
+      # rate limiter sees real client IPs instead of the load balancer's.
+      - key: FORWARDED_ALLOW_IPS
+        value: "*"
+      - key: DATABASE_URL
+        fromDatabase:
+          name: english-bot-db
+          property: connectionString   # postgresql://… ; the app rewrites it to +asyncpg
+      - key: SECRET_KEY
+        generateValue: true
+      - key: BOT_TOKEN
+        sync: false
+      - key: BOT_NAME
+        sync: false
+      - key: MINIAPP_URL
+        sync: false          # the Vercel URL, e.g. https://english-bot.vercel.app
+      - key: PUBLIC_BASE_URL
+        sync: false          # this service's URL, e.g. https://english-bot-api.onrender.com
+      - key: INITIAL_ADMIN_TELEGRAM_IDS
+        sync: false
+      - key: MEDIA_DIR
+        value: /app/media
+    # Uncomment if admins will upload media in the CMS. Without a disk,
+    # uploads are lost on every deploy. A disk blocks zero-downtime deploys
+    # and scaling past one instance.
+    # disk:
+    #   name: media
+    #   mountPath: /app/media
+    #   sizeGB: 1
+
+  # ---------------------------------------------------------------- Bot (long polling)
+  - type: worker
+    name: english-bot-telegram
+    runtime: docker
+    region: frankfurt
+    plan: starter
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    dockerCommand: python -m app.bot.runner
+    numInstances: 1          # EXACTLY ONE poller per bot token
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: BOT_MODE
+        value: polling       # webhook mode is not wired up yet (see audit F1)
+      - key: DATABASE_URL
+        fromDatabase:
+          name: english-bot-db
+          property: connectionString
+      - key: SECRET_KEY
+        fromService:
+          type: web
+          name: english-bot-api
+          envVarKey: SECRET_KEY
+      - key: BOT_TOKEN
+        sync: false
+      - key: BOT_NAME
+        sync: false
+      - key: MINIAPP_URL
+        sync: false
+      - key: SUPPORT_CONTACT
+        sync: false
+
+  # ---------------------------------------------------------------- Reminder scheduler
+  - type: worker
+    name: english-bot-scheduler
+    runtime: docker
+    region: frankfurt
+    plan: starter
+    dockerfilePath: ./backend/Dockerfile
+    dockerContext: ./backend
+    dockerCommand: python -m app.worker.main
+    numInstances: 1          # run exactly one scheduler
+    autoDeploy: true
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: DATABASE_URL
+        fromDatabase:
+          name: english-bot-db
+          property: connectionString
+      - key: SECRET_KEY
+        fromService:
+          type: web
+          name: english-bot-api
+          envVarKey: SECRET_KEY
+      - key: BOT_TOKEN
+        sync: false
+      - key: MINIAPP_URL
+        sync: false

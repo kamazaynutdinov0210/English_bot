@@ -1,6 +1,6 @@
 # Architecture Decision — Production Hosting
 
-- **Status:** Proposed. Awaiting the owner's approval before any code or config change.
+- **Status:** Implemented on branch `claude/deployment-audit` (C1–C8). C9 (webhook) is not done. Nothing has been deployed.
 - **Date:** 2026-12-16
 - **Based on:** [`docs/audit/REPOSITORY_AUDIT.md`](../audit/REPOSITORY_AUDIT.md)
 
@@ -39,13 +39,13 @@ The Mini App loads `/api`, `/media` and `/seed-assets` with **relative URLs**, s
 
 Render Background Workers and persistent disks have no free tier. The owner should check current Render pricing for 1 web service, 2 workers, 1 Postgres and an optional disk. No price is claimed here.
 
-## Code changes this plan needs (proposed, NOT yet made)
+## Code changes (C1–C8 made; C9 open)
 | # | Change | Fixes |
 |---|---|---|
 | C1 | Normalize `DATABASE_URL`: rewrite `postgres://` and `postgresql://` to `postgresql+asyncpg://` in `config.py` and `alembic/env.py` | F2 |
-| C2 | Remove `\|\| true` from `docker-entrypoint.sh`; run migrations and seed as a Render **pre-deploy command** instead of on every container start | F3 |
+| C2 | Remove `\|\| true` from `docker-entrypoint.sh`; move migrations and seed into `backend/release.sh` (using the `alembic` command, not `python -m alembic`) and run it as Render's **pre-deploy command** | F3, F15 |
 | C3 | Install the backend in the Dockerfile from `pyproject.toml` (`pip install .`), not from a hand-written list | F4 |
-| C4 | Start uvicorn with `--proxy-headers --forwarded-allow-ips='*'` on Render so the rate limiter sees real client IPs | F5 |
+| C4 | Set `FORWARDED_ALLOW_IPS=*` on the Render API (uvicorn reads it) so the rate limiter sees real client IPs | F5 |
 | C5 | Call `validate_production()` in the bot and worker entry points | F9 |
 | C6 | Fix `STRICT_INITDATA_REPLAY` → `STRICT_INIT_DATA_REPLAY` in `.env.example` | F8 |
 | C7 | Add `render.yaml` (Blueprint) and `frontend/vercel.json` (rewrites) | — |

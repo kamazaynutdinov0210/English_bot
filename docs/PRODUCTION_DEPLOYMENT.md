@@ -1,3 +1,5 @@
+> **⚠️ Outdated — read [`deployment/render.md`](deployment/render.md) and [`deployment/environment-variables.md`](deployment/environment-variables.md) instead.**
+> This document lists variables the code never reads (`ADMIN_TOKEN`, `RATELIMIT_BACKEND`, `REDIS_URL`) and describes webhook mode, which is not wired up (see [`audit/REPOSITORY_AUDIT.md`](audit/REPOSITORY_AUDIT.md) F1, F7). Its "deployment date" is not evidence of a verified deployment.
 # Production Deployment — Telegram English Practice Platform
 
 **Deployment date:** 2026-12-09
