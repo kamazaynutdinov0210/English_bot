@@ -3,10 +3,9 @@ import { api } from "../api/client";
 import { useLang } from "../i18n/context";
 import type { Lang } from "../i18n";
 import { haptic } from "../telegram/webapp";
-import { Card } from "../components/ui";
+import { CEFR, LevelPath, Segmented } from "../components/ma/ui";
 import type { Me } from "../App";
-
-const CEFR = ["A1", "A2", "B1", "B2", "C1", "C2"];
+import { GOALS } from "./Profile";
 
 export function Onboarding({ me, onDone, onLangChange }: { me: Me; onDone: () => Promise<void>; onLangChange: (l: Lang) => void }) {
   const { t, lang, setLang } = useLang();
@@ -35,46 +34,58 @@ export function Onboarding({ me, onDone, onLangChange }: { me: Me; onDone: () =>
     } catch (e) { setError((e as Error).message); } finally { setBusy(false); }
   }
 
+  function changeLang(l: Lang) {
+    setLang(l); onLangChange(l);
+    api("/me", { method: "PATCH", body: { interface_language: l } }).catch(() => {});
+  }
+
   return (
-    <div>
-      <h1>{t("onboarding_title")}</h1>
-      <p className="muted">{t("onboarding_intro")}</p>
+    <div className="m-stack m-stack--loose m-screen">
+      <section className="m-hero">
+        <h1 className="m-title">{t("onboarding_title")}</h1>
+        <p className="m-sub">{t("onboarding_intro")}</p>
+        <LevelPath target={target} />
+      </section>
 
-      <Card>
-        <label htmlFor="lang">{t("choose_language")}</label>
-        <select id="lang" value={lang} onChange={(e) => { const l = e.target.value as Lang; setLang(l); onLangChange(l); api("/me", { method: "PATCH", body: { interface_language: l } }).catch(() => {}); }}>
-          <option value="en">English</option><option value="ru">Русский</option><option value="uz">O'zbek</option>
-        </select>
-      </Card>
+      <Segmented<Lang> label={t("choose_language")} value={lang} onChange={changeLang} options={[{ value: "en", label: "English" }, { value: "ru", label: "Русский" }, { value: "uz", label: "O'zbek" }]} />
 
-      <Card>
-        <label className="row"><input type="checkbox" style={{ width: "auto" }} checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} /> {t("accept_terms")}</label>
-        <label className="row"><input type="checkbox" style={{ width: "auto" }} checked={acceptPrivacy} onChange={(e) => setAcceptPrivacy(e.target.checked)} /> {t("accept_privacy")}</label>
-      </Card>
+      <div className="m-panel m-stack">
+        <div className="m-field">
+          <label htmlFor="goal">{t("learning_goal")}</label>
+          <select id="goal" className="m-input" value={goal} onChange={(e) => setGoal(e.target.value)}>
+            {GOALS.map((g) => <option key={g} value={g}>{t(`goal_${g}`)}</option>)}
+          </select>
+        </div>
+        <div className="m-field">
+          <span className="m-label">{t("target_level")}</span>
+          <div className="m-chips" role="group" aria-label={t("target_level")}>
+            {CEFR.map((c) => <button key={c} className="m-chip" aria-pressed={target === c} onClick={() => setTarget(c)}>{c}</button>)}
+          </div>
+        </div>
+        <div className="m-field">
+          <label htmlFor="words">{t("daily_words")}: <strong className="m-num">{dailyWords}</strong></label>
+          <input id="words" type="range" className="m-range" min={0} max={50} step={1} value={dailyWords} onChange={(e) => setDailyWords(Number(e.target.value))} />
+        </div>
+      </div>
 
-      <Card>
-        <label htmlFor="goal">{t("learning_goal")}</label>
-        <select id="goal" value={goal} onChange={(e) => setGoal(e.target.value)}>
-          <option value="daily">{t("goal_daily")}</option><option value="work">{t("goal_work")}</option>
-          <option value="study">{t("goal_study")}</option><option value="travel">{t("goal_travel")}</option><option value="general">{t("goal_general")}</option>
-        </select>
-        <label htmlFor="target">{t("target_level")}</label>
-        <select id="target" value={target} onChange={(e) => setTarget(e.target.value)}>{CEFR.map((c) => <option key={c} value={c}>{c}</option>)}</select>
-        <label htmlFor="words">{t("daily_words")}: {dailyWords}</label>
-        <input id="words" type="range" min={0} max={50} step={1} value={dailyWords} onChange={(e) => setDailyWords(Number(e.target.value))} />
-      </Card>
+      <div className="m-panel m-stack m-stack--tight">
+        <label className="m-switch"><span>{t("reminders_optin")}</span><input type="checkbox" role="switch" checked={reminders} onChange={(e) => setReminders(e.target.checked)} /></label>
+        <p className="m-muted">{t("reminders_optin_hint")}</p>
+        {reminders && (
+          <>
+            <div className="m-field"><label htmlFor="rt">{t("reminder_time")}</label><input id="rt" type="time" className="m-input" value={reminderTime} onChange={(e) => setReminderTime(e.target.value)} /></div>
+            <div className="m-field"><label htmlFor="tz">{t("timezone")}</label><input id="tz" className="m-input" value={timezone} onChange={(e) => setTimezone(e.target.value)} /></div>
+          </>
+        )}
+      </div>
 
-      <Card>
-        <div className="switch"><span>{t("reminders_optin")}</span><input type="checkbox" style={{ width: "auto" }} checked={reminders} onChange={(e) => setReminders(e.target.checked)} /></div>
-        <p className="hint">{t("reminders_optin_hint")}</p>
-        {reminders && (<>
-          <label htmlFor="rt">{t("reminder_time")}</label><input id="rt" type="time" value={reminderTime} onChange={(e) => setReminderTime(e.target.value)} />
-          <label htmlFor="tz">{t("timezone")}</label><input id="tz" value={timezone} onChange={(e) => setTimezone(e.target.value)} />
-        </>)}
-      </Card>
+      <div className="m-panel">
+        <label className="m-check"><input type="checkbox" checked={acceptTerms} onChange={(e) => setAcceptTerms(e.target.checked)} />{t("accept_terms")}</label>
+        <label className="m-check"><input type="checkbox" checked={acceptPrivacy} onChange={(e) => setAcceptPrivacy(e.target.checked)} />{t("accept_privacy")}</label>
+      </div>
 
-      {error && <p className="error">{error}</p>}
-      <button className="block" disabled={busy || !acceptTerms || !acceptPrivacy} onClick={finish}>{t("continue")}</button>
+      {error && <p className="m-note m-note--bad" role="alert">{error}</p>}
+      <button className="m-btn m-btn--primary m-btn--block" disabled={busy || !acceptTerms || !acceptPrivacy} onClick={finish}>{t("continue")}</button>
     </div>
   );
 }

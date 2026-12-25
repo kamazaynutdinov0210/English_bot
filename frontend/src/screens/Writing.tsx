@@ -1,166 +1,208 @@
+/* Writing Studio. */
 import { useEffect, useState } from "react";
 import { api } from "../api/client";
 import { useLang } from "../i18n/context";
+import type { Key } from "../i18n";
 import { haptic, webApp } from "../telegram/webapp";
-import { AsyncView, Card, useAsync } from "../components/ui";
+import { useAsync } from "../components/ui";
+import { Icon } from "../components/ma/icons";
+import { WritingFeedback } from "../components/ma/feedback";
+import { useRewards } from "../components/ma/rewards";
+import { Bar, EmptyState, Level, LevelFilter, Load, PageHead, Row, Segmented, Sheet } from "../components/ma/ui";
+import { fill, formatDate, newKey, type Submission, type WritingEvaluation, type WritingTask } from "../lib/data";
+import type { Nav } from "../App";
 
-interface Task { id: number; title: string; instruction: string; task_type: string; cefr_level: string; recommended_word_count_min?: number; recommended_word_count_max?: number; time_guidance_minutes?: number; }
-interface Evaluation { provider: string; overall_score: number; scale_max: number; criteria: { scores: Record<string, number>; comments: Record<string, string> }; strengths: string[]; errors: { quote: string; issue: string; suggestion: string; criterion: string }[]; corrected_text?: string | null; explanation?: string; recommendations: string[]; stronger_example?: string | null; is_official_certification: boolean; disclaimer?: string; }
-interface Submission { submission_id: number; evaluation_status: string; evaluation: Evaluation | null; original_text: string; attempt_number: number; word_count: number; created_at?: string; task_id?: number; }
+export function Writing({ id, nav }: { id?: number; nav: Nav }) {
+  return id === undefined ? <WritingHome nav={nav} /> : <Editor key={id} id={id} nav={nav} />;
+}
 
-const CRIT: { key: string; label: string }[] = [
-  { key: "task_achievement", label: "task_achievement" },
-  { key: "coherence_cohesion", label: "coherence_cohesion" },
-  { key: "grammar_range_accuracy", label: "grammar_range_accuracy" },
-  { key: "lexical_resource", label: "lexical_resource" },
-  { key: "mechanics", label: "mechanics" },
-];
+function typeName(t: (k: Key) => string, type: string) {
+  const key = `wtype_${type}` as Key;
+  const label = t(key);
+  return label === undefined ? type.replace(/_/g, " ") : label;
+}
 
-export function Writing() {
+function range(task: WritingTask, unit: string) {
+  const { recommended_word_count_min: min, recommended_word_count_max: max } = task;
+  if (!min && !max) return null;
+  return `${min ?? 0}–${max ?? "∞"} ${unit}`;
+}
+
+function WritingHome({ nav }: { nav: Nav }) {
   const { t } = useLang();
-  const tasks = useAsync<Task[]>(() => api("/writing/tasks"), []);
+  const tasks = useAsync<WritingTask[]>(() => api("/writing/tasks"), []);
   const history = useAsync<Submission[]>(() => api("/writing/history"), []);
-  const [selected, setSelected] = useState<Task | null>(null);
-  const [showHistory, setShowHistory] = useState(false);
-
-  if (selected) return <WritingEditor task={selected} back={() => setSelected(null)} />;
+  const [tab, setTab] = useState<"tasks" | "history">("tasks");
+  const [level, setLevel] = useState<string | null>(null);
 
   return (
-    <div>
-      <h1>{t("writing_title")}</h1>
-      <AsyncView state={tasks} empty={<p className="empty">{t("no_items")}</p>}>{(ts) => (
-        <ul className="list">{ts.map((task) => (
-          <li key={task.id}><button className="block secondary" onClick={() => setSelected(task)}>
-            <span className="row spread"><span>{task.title}</span><span className="badge level">{task.cefr_level}</span></span>
-            <span className="hint">{task.task_type}</span>
-          </button></li>
-        ))}</ul>
-      )}</AsyncView>
-
-      <Card>
-        <div className="row spread">
-          <h3>{t("writing_history")}</h3>
-          <button className="ghost" onClick={() => setShowHistory((v) => !v)} aria-expanded={showHistory}>{showHistory ? "▲" : "▼"}</button>
-        </div>
-        {showHistory && (
-          <>
-            {history.loading && <p className="hint">{t("loading")}</p>}
-            {history.error && <p className="error">{history.error}</p>}
-            {!history.loading && !(history.data ?? []).length && <p className="hint">{t("empty")}</p>}
-            <ul className="list">
-              {(history.data ?? []).map((s) => <HistoryItem key={s.submission_id} sub={s} />)}
-            </ul>
-          </>
-        )}
-      </Card>
+    <div className="m-stack">
+      <PageHead title={t("writing_title")} onBack={nav.back} />
+      <Segmented label={t("writing_title")} value={tab} onChange={setTab} options={[{ value: "tasks", label: t("tasks") }, { value: "history", label: t("writing_history") }]} />
+      {tab === "tasks" ? (
+        <Load state={tasks}>{(all) => {
+          const levels = [...new Set(all.map((x) => x.cefr_level))];
+          const shown = all.filter((x) => !level || x.cefr_level === level);
+          const tried = new Set(history.data?.map((s) => s.task_id));
+          return (
+            <>
+              <LevelFilter levels={levels} value={level} onChange={setLevel} />
+              {shown.length === 0 ? <EmptyState icon="writing">{t("no_items")}</EmptyState> : (
+                <ul className="m-rows">
+                  {shown.map((task) => (
+                    <Row key={task.id} icon="writing" color="var(--c-writing)" title={task.title} done={tried.has(task.id)}
+                      meta={<><span>{task.cefr_level}</span><span>{typeName(t, task.task_type)}</span>{range(task, t("word_count")) && <span>{range(task, t("word_count"))}</span>}</>}
+                      onClick={() => nav.go({ name: "writing", id: task.id })} />
+                  ))}
+                </ul>
+              )}
+            </>
+          );
+        }}</Load>
+      ) : (
+        <Load state={history}>{(subs) => subs.length === 0 ? <EmptyState icon="clock">{t("empty")}</EmptyState> : (
+          <History subs={subs} tasks={tasks.data ?? []} />
+        )}</Load>
+      )}
     </div>
   );
 }
 
-function HistoryItem({ sub }: { sub: Submission }) {
-  const { t } = useLang();
-  const [open, setOpen] = useState(false);
-  const [appealed, setAppealed] = useState(false);
-  const [busy, setBusy] = useState(false);
-
-  async function appeal() {
-    const comment = prompt(t("appeal_prompt"));
-    if (comment === null) return;
-    setBusy(true);
-    try {
-      await api(`/writing/submissions/${sub.submission_id}/appeal`, { method: "POST", body: { comment } });
-      setAppealed(true);
-    } catch { /* keep silent; user can retry */ } finally { setBusy(false); }
-  }
-
-  const ev = sub.evaluation;
+function History({ subs, tasks }: { subs: Submission[]; tasks: WritingTask[] }) {
+  const { t, lang } = useLang();
+  const [open, setOpen] = useState<Submission | null>(null);
+  const title = (s: Submission) => tasks.find((x) => x.id === s.task_id)?.title ?? `#${s.submission_id}`;
   return (
-    <li>
-      <div className="row spread">
-        <button className="ghost" style={{ flex: 1, textAlign: "left" }} onClick={() => setOpen((v) => !v)}>
-          {sub.created_at ? sub.created_at.slice(0, 10) : `#${sub.submission_id}`} · {sub.word_count} {t("word_count")}
-        </button>
-        {ev && <span className="badge level">{ev.overall_score}/{ev.scale_max}</span>}
-        {!ev && <span className="tag">{sub.evaluation_status}</span>}
-      </div>
-      {open && (
-        <div>
-          <Card><p style={{ whiteSpace: "pre-wrap" }}>{sub.original_text}</p></Card>
-          {ev && <Feedback sub={sub} />}
-          <button className="secondary block" disabled={busy || appealed} onClick={appeal}>
-            {appealed ? t("appeal_sent") : t("appeal_send")}
-          </button>
-        </div>
-      )}
-    </li>
+    <>
+      <ul className="m-rows">
+        {subs.map((s) => (
+          <Row key={s.submission_id} title={title(s)}
+            meta={<><span>{formatDate(s.created_at, lang)}</span><span>{s.word_count} {t("word_count")}</span><span>{fill(t("attempt_n"), { n: s.attempt_number })}</span></>}
+            right={s.evaluation ? <strong className="m-num">{s.evaluation.overall_score}/{s.evaluation.scale_max}</strong> : <span className="m-muted">{t("no_feedback")}</span>}
+            onClick={() => setOpen(s)} />
+        ))}
+      </ul>
+      {open && <Detail sub={open} title={title(open)} onClose={() => setOpen(null)} />}
+    </>
   );
 }
 
-function WritingEditor({ task, back }: { task: Task; back: () => void }) {
+function Detail({ sub, title, onClose }: { sub: Submission; title: string; onClose: () => void }) {
   const { t } = useLang();
-  const draftKey = `writing_draft_${task.id}`;
+  const { toast } = useRewards();
+  const [comment, setComment] = useState("");
+  const [asking, setAsking] = useState(false);
+  const [sent, setSent] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  async function appeal() {
+    setBusy(true);
+    try {
+      await api(`/writing/submissions/${sub.submission_id}/appeal`, { method: "POST", body: { comment } });
+      setSent(true); setAsking(false); haptic("success");
+    } catch (e) { toast((e as Error).message, "error"); }
+    finally { setBusy(false); }
+  }
+
+  return (
+    <Sheet title={title} onClose={onClose}>
+      <div className="m-stack">
+        <p className="m-prose m-panel m-panel--flat" lang="en">{sub.original_text}</p>
+        <WritingFeedback sub={sub} />
+        {sub.evaluation && (sent ? <p className="m-ok">{t("appeal_sent")}</p> : asking ? (
+          <div className="m-field">
+            <label htmlFor="appeal">{t("appeal_prompt")}</label>
+            <textarea id="appeal" className="m-input" maxLength={2000} value={comment} onChange={(e) => setComment(e.target.value)} />
+            <button className="m-btn m-btn--primary" disabled={busy} onClick={appeal}>{t("send")}</button>
+          </div>
+        ) : <button className="m-btn" onClick={() => setAsking(true)}>{t("appeal_send")}</button>)}
+      </div>
+    </Sheet>
+  );
+}
+
+function Editor({ id, nav }: { id: number; nav: Nav }) {
+  const { t } = useLang();
+  const { checkRewards } = useRewards();
+  const task = useAsync<WritingTask>(() => api(`/writing/tasks/${id}`), [id]);
+  const draftKey = `writing_draft_${id}`;
   const [text, setText] = useState(() => { try { return localStorage.getItem(draftKey) ?? ""; } catch { return ""; } });
   const [sub, setSub] = useState<Submission | null>(null);
+  const [previous, setPrevious] = useState<{ id: number; evaluation: WritingEvaluation | null } | null>(null);
   const [busy, setBusy] = useState(false);
-  const [evalFailed, setEvalFailed] = useState(false);
-  const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+  const [failed, setFailed] = useState(false);
+  // same rule as the server's counter (Latin words)
+  const words = text.match(/[A-Za-z']+/g)?.length ?? 0;
 
   useEffect(() => { try { localStorage.setItem(draftKey, text); } catch { /* ignore */ } }, [text, draftKey]);
-  // ask Telegram to confirm closing with unsaved draft
-  useEffect(() => { const wa = webApp(); if (text.trim() && !sub) wa?.enableClosingConfirmation?.(); else wa?.disableClosingConfirmation?.(); }, [text, sub]);
+  // ask Telegram to confirm closing while there is an unsent draft
+  useEffect(() => {
+    const wa = webApp();
+    if (text.trim() && !sub) wa?.enableClosingConfirmation?.(); else wa?.disableClosingConfirmation?.();
+    return () => wa?.disableClosingConfirmation?.();
+  }, [text, sub]);
 
   async function submit() {
-    setBusy(true); setEvalFailed(false);
-    const key = `writing-${task.id}-${Date.now()}`;
+    setBusy(true); setFailed(false);
     try {
-      const r = await api<Submission>("/writing/submissions", { method: "POST", body: { task_id: task.id, text, idempotency_key: key } });
+      const r = await api<Submission>("/writing/submissions", {
+        method: "POST", body: { task_id: id, text, idempotency_key: newKey(`writing-${id}`), parent_submission_id: previous?.id ?? null },
+      });
       setSub(r); haptic(r.evaluation_status === "succeeded" ? "success" : "warning");
-      if (r.evaluation_status === "failed") setEvalFailed(true);
-    } catch (e) {
-      // work not lost; keep draft; clearly tell user
-      setEvalFailed(true); haptic("error");
+      void checkRewards();
+    } catch {
+      // work is not lost: the draft stays on this device
+      setFailed(true); haptic("error");
     } finally { setBusy(false); }
   }
 
   return (
-    <div>
-      <button className="ghost" onClick={back}>← {t("back")}</button>
-      <h1>{task.title}</h1>
-      <Card><p>{task.instruction}</p><p className="hint"><span className="badge level">{task.cefr_level}</span> {task.task_type}{task.time_guidance_minutes ? ` · ${task.time_guidance_minutes}m` : ""}</p>
-        {(task.recommended_word_count_min || task.recommended_word_count_max) && <p className="hint">{t("recommended_length")}: {task.recommended_word_count_min ?? 0}–{task.recommended_word_count_max ?? "—"} {t("word_count")}</p>}
-      </Card>
-      <textarea value={text} onChange={(e) => setText(e.target.value)} placeholder={t("write_placeholder")} style={{ minHeight: 180 }} disabled={busy} aria-label={t("write_placeholder")} />
-      <p className="hint">{words} {t("word_count")} · {t("work_saved")}</p>
-      <button className="block" disabled={busy || text.trim().length < 1} onClick={submit}>{t("submit")}</button>
+    <div className="m-stack">
+      <Load state={task} rows={2} height={160}>{(tk) => {
+        const min = tk.recommended_word_count_min ?? 0;
+        const max = tk.recommended_word_count_max ?? 0;
+        const inRange = words >= min && (!max || words <= max);
+        return (
+          <>
+            <PageHead title={tk.title} onBack={nav.back} />
+            <section className="m-panel m-stack m-stack--tight">
+              <div className="m-row-flex m-wrap">
+                <Level level={tk.cefr_level} />
+                <span className="m-muted">{typeName(t, tk.task_type)}</span>
+                {tk.time_guidance_minutes ? <span className="m-row-flex m-muted" style={{ gap: 4 }}><Icon name="clock" size={14} />{fill(t("minutes_n"), { n: tk.time_guidance_minutes })}</span> : null}
+              </div>
+              <p className="m-break" style={{ fontSize: 16 }}>{tk.instruction}</p>
+            </section>
 
-      {evalFailed && <div className="card"><p>{t("eval_failed")}</p></div>}
-      {sub && <Feedback sub={sub} />}
-      {sub && <button className="secondary block" style={{ marginTop: 8 }} onClick={() => { setSub(null); }}>{t("rewrite_compare")}</button>}
+            {!sub && (
+              <>
+                <textarea className="m-input m-editor" lang="en" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("write_placeholder")} disabled={busy} aria-label={t("write_placeholder")} />
+                <div className="m-meter">
+                  <div className="m-grow">
+                    {(min || max) ? <Bar thin value={words} max={min || max} color={inRange && words > 0 ? "var(--success)" : "var(--c-writing)"} label={t("word_count")} /> : null}
+                  </div>
+                  <span className="m-num m-small" aria-live="polite">
+                    <strong className={words > 0 && inRange && (min || max) ? "m-ok" : max && words > max ? "m-warn" : ""}>{words}</strong> {range(tk, t("word_count")) ? `/ ${range(tk, t("word_count"))}` : t("word_count")}
+                  </span>
+                </div>
+                <p className="m-muted">{t("draft_saved")}</p>
+                <button className="m-btn m-btn--primary m-btn--block" disabled={busy || !text.trim()} onClick={submit}>
+                  {busy ? t("checking") : t("get_feedback")}
+                </button>
+              </>
+            )}
+            {failed && <div className="m-note m-note--bad" role="alert">{t("submit_failed")}</div>}
+            {sub && (
+              <>
+                <p className="m-note m-note--ok">{t("work_saved")}</p>
+                <WritingFeedback sub={sub} previous={previous?.evaluation} />
+                <button className="m-btn" onClick={() => { setPrevious({ id: sub.submission_id, evaluation: sub.evaluation }); setSub(null); }}>{t("rewrite_compare")}</button>
+              </>
+            )}
+          </>
+        );
+      }}</Load>
+      {!task.data && <PageHead title={t("writing_title")} onBack={nav.back} />}
     </div>
-  );
-}
-
-function Feedback({ sub }: { sub: Submission }) {
-  const { t } = useLang();
-  const ev = sub.evaluation;
-  return (
-    <Card>
-      <h2>{t("feedback_title")}</h2>
-      <p className="hint">{t("official_note")}</p>
-      {!ev ? <p>{t("eval_failed")}</p> : (
-        <>
-          {ev.provider === "offline-basic" && <p className="hint">{t("offline_note")}</p>}
-          <div className="row spread"><strong>{t("mechanics")} {t("scale_0_4")}</strong><span className="badge level">{ev.overall_score} / {ev.scale_max}</span></div>
-          <div style={{ marginTop: 8 }}>
-            {CRIT.map((c) => <div className="crit-row" key={c.key}><span>{t(c.label as never)}</span><strong>{ev.criteria.scores?.[c.key] ?? 0}/{ev.scale_max}</strong></div>)}
-          </div>
-          {ev.strengths.length > 0 && <><h3>{t("strengths")}</h3><ul>{ev.strengths.map((s, i) => <li key={i}>{s}</li>)}</ul></>}
-          {ev.errors.length > 0 && <><h3>{t("errors")}</h3>{ev.errors.map((e, i) => <div className="err-item" key={i}><div className="err-quote">“{e.quote}”</div><div>{e.issue}</div><div className="success">→ {e.suggestion}</div></div>)}</>}
-          {ev.corrected_text && <><h3>{t("corrected_text")}</h3><Card><p style={{ whiteSpace: "pre-wrap" }}>{ev.corrected_text}</p></Card></>}
-          {ev.recommendations.length > 0 && <><h3>{t("recommendations")}</h3><ul>{ev.recommendations.map((r, i) => <li key={i}>{r}</li>)}</ul></>}
-          {ev.stronger_example && <><h3>{t("stronger_example")}</h3><Card><p>{ev.stronger_example}</p></Card></>}
-        </>
-      )}
-    </Card>
   );
 }
