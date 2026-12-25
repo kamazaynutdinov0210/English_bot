@@ -25,7 +25,11 @@ Auth: `POST /api/auth/telegram`. Bearer session. 422 validation, 401, 403, 404, 
 `GET /vocab/catalog`, `GET /vocab/cards`, `POST /vocab/cards`, `GET /vocab/due`, `POST /vocab/cards/{id}/review`, `GET /vocab/daily-goal`, `GET /vocab/stats`. idempotency_key on review. grades again/hard/good/easy; modes.
 
 ## progress
-`GET /progress/today`, `GET /progress/summary`, `GET /progress/daily-history`, `GET /progress/achievements`, `GET /progress/next-week`.
+`GET /progress/today`, `GET /progress/summary`, `GET /progress/daily-history`, `GET /progress/xp-history?days=` (XP per local day), `GET /progress/achievements`, `GET /progress/next-week`.
+
+## assistant
+- `GET /assistant/capabilities` — `{available}`; false unless `ASSISTANT_PROVIDER=llm` and `LLM_*` are set.
+- `POST /assistant/chat {messages:[{role,content}], context?:{kind,title,text}}` → `{reply}`. Nothing is stored server-side; only the level estimate and interface language describe the learner to the provider. 503 not configured, 429 hourly limit, 502 provider failure.
 
 ## admin (`/admin`)
 courses/lessons/video/questions/reading/writing-tasks/vocabulary/assessment-items CRUD; publish/unpublish; order; `PUT lessons/{id}/video`; media upload `POST /admin/media/upload` + list; problem-question; `GET assessment-items/problem-report`; writing-appeals list/resolve; users + roles (super); `GET stats/overview`; `GET audit`; `GET export/vocabulary`.
