@@ -14,6 +14,20 @@ jobs:
   backend:
     name: Backend (tests, lint, types, migrations)
     runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: english
+          POSTGRES_PASSWORD: english
+          POSTGRES_DB: english
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     defaults:
       run:
         working-directory: backend
@@ -45,20 +59,6 @@ jobs:
           MINIAPP_URL: "http://localhost:5173"
 
       - name: Migrations apply cleanly on PostgreSQL
-        services:
-          postgres:
-            image: postgres:16-alpine
-            env:
-              POSTGRES_USER: english
-              POSTGRES_PASSWORD: english
-              POSTGRES_DB: english
-            ports:
-              - 5432:5432
-            options: >-
-              --health-cmd pg_isready
-              --health-interval 10s
-              --health-timeout 5s
-              --health-retries 5
         env:
           DATABASE_URL: "postgresql+asyncpg://english:english@localhost:5432/english"
           APP_ENV: test
@@ -74,7 +74,6 @@ jobs:
           alembic downgrade base
           alembic upgrade head
           alembic downgrade base
-          alembic upgrade head
           # Nothing may be left behind after a full downgrade.
           LEFT=$(psql "postgresql://english:english@localhost:5432/english" -tAc \
             "select count(*) from pg_tables where schemaname='public' and tablename <> 'alembic_version'")
@@ -86,6 +85,7 @@ jobs:
           if [ "$LEFT_TYPES" != "0" ]; then
             echo "::error::enum types left after downgrade base: $LEFT_TYPES"; exit 1
           fi
+          alembic upgrade head
           echo "migration up/down/up cycle is clean"
 
   frontend:
@@ -121,7 +121,7 @@ jobs:
           if git ls-files --error-unmatch .env >/dev/null 2>&1; then
             echo "::error::.env must not be tracked by git"; exit 1
           fi
-          if grep -E '^[A-Z_]+=.+' .env.example | grep -Ev '(= *$|change-me|your-|123456:CI_TOKEN|postgresql\+asyncpg://english:english@localhost)' | grep -qE '^[A-Z_]*(TOKEN|KEY|SECRET|PASSWORD)[A-Z_]*=.+'; then
+          if grep -E '^[A-Z_]+=.+' .env.example | grep -Ev '(^[A-Z_]+=([[:space:]]*|[[:space:]]+#([[:space:]].*)?)$|change-me|your-|123456:CI_TOKEN|postgresql\+asyncpg://english:english@localhost)' | grep -qE '^[A-Z_]*(TOKEN|KEY|SECRET|PASSWORD)[A-Z_]*=.+'; then
             echo "::error::possible secret value found in .env.example"; exit 1
           fi
           echo "no tracked .env and no obvious secrets in .env.example"

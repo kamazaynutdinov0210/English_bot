@@ -14,16 +14,17 @@ from __future__ import annotations
 
 import os
 import pathlib
+import shutil
 import subprocess
 import sys
+import sysconfig
 
 import pytest
 
 REPO = pathlib.Path(__file__).resolve().parents[2]
 BACKEND = REPO / "backend"
-ALEMBIC = REPO / ".venv" / "Scripts" / "alembic.exe"
-if not ALEMBIC.exists():  # POSIX layout
-    ALEMBIC = REPO / ".venv" / "bin" / "alembic"
+# The running interpreter's script: `python -m alembic` would import backend/alembic instead.
+ALEMBIC = shutil.which("alembic", path=sysconfig.get_path("scripts"))
 
 
 def _alembic_env(db_path: pathlib.Path) -> dict[str, str]:
@@ -37,7 +38,7 @@ def _alembic_env(db_path: pathlib.Path) -> dict[str, str]:
 
 def _run_alembic(db_path: pathlib.Path, *args: str) -> None:
     r = subprocess.run(
-        [str(ALEMBIC), *args],
+        [ALEMBIC, *args],
         cwd=BACKEND,
         env=_alembic_env(db_path),
         capture_output=True,
@@ -48,7 +49,6 @@ def _run_alembic(db_path: pathlib.Path, *args: str) -> None:
         pytest.fail(f"alembic {' '.join(args)} failed:\n{out[-4000:]}")
 
 
-@pytest.mark.skipif(not ALEMBIC.exists(), reason="alembic console script not available")
 def test_migration_chain_round_trips(tmp_path: pathlib.Path) -> None:
     """upgrade head -> downgrade base -> upgrade head must all succeed."""
     import sqlite3
@@ -73,7 +73,6 @@ def test_migration_chain_round_trips(tmp_path: pathlib.Path) -> None:
     con.close()
 
 
-@pytest.mark.skipif(not ALEMBIC.exists(), reason="alembic console script not available")
 def test_speaking_idempotency_constraint_is_scoped_per_user(tmp_path: pathlib.Path) -> None:
     """The idempotency key must be unique per (user_id, key), not globally."""
     import sqlite3
