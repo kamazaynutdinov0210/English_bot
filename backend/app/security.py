@@ -252,6 +252,13 @@ class RateLimiter:
 # --------------------------------------------------------------------------
 
 
+def scoped_idempotency_key(user_id: int, entity_id: int, key: str | None) -> str | None:
+    """Namespace a client key: the DB column is unique across all users."""
+    if not key:
+        return None
+    return f"{user_id}:{entity_id}:{hashlib.sha256(key.encode()).hexdigest()}"
+
+
 def replay_token_hash(token: str) -> str:
     return hashlib.sha256(token.encode()).hexdigest()
 

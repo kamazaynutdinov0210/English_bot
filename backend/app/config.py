@@ -65,6 +65,10 @@ class Settings(BaseSettings):
     writing_rubric_version: str = "writing-rubric-v1"
     writing_prompt_version: str = "writing-eval-prompt-v1"
 
+    # --- Learning assistant (uses the LLM_* settings above) ----------------
+    assistant_provider: Literal["off", "llm"] = "off"
+    assistant_rate_limit_per_hour: int = 30
+
     # --- Speaking / speech-to-text ----------------------------------------
     speaking_rubric_version: str = "speaking-rubric-v1"
     speaking_prompt_version: str = "speaking-eval-prompt-v1"
@@ -108,7 +112,7 @@ class Settings(BaseSettings):
     max_upload_bytes: int = 20 * 1024 * 1024
     allowed_video_mimes: str = "video/mp4,video/webm,video/quicktime"
     allowed_image_mimes: str = "image/png,image/jpeg,image/webp,image/svg+xml"
-    allowed_audio_mimes: str = "audio/mpeg,audio/wav,audio/ogg,audio/mp4"
+    allowed_audio_mimes: str = "audio/mpeg,audio/wav,audio/ogg,audio/mp4,audio/webm"
 
     # --- Privacy / admin ------------------------------------------------
     account_deletion_grace_days: int = 0

@@ -16,6 +16,7 @@ from app.models import (
     ReadingAttempt,
     ReadingMaterial,
 )
+from app.security import scoped_idempotency_key
 from app.services.engagement import bump_daily, grant_xp, record_activity
 from app.services.quiz import score_quiz
 from app.timeutil import utcnow
@@ -103,11 +104,12 @@ async def submit_reading(material_id: int, payload: ReadingSubmit, user: Current
     if m is None or not m.quiz_id:
         raise HTTPException(status_code=404, detail="material or quiz not found")
 
-    if payload.idempotency_key:
+    key = scoped_idempotency_key(user.id, material_id, payload.idempotency_key)
+    if key:
         # idempotency on ReadingAttempt isn't a unique col; we dedupe by checking quiz attempt key
-        existing_qa = await session.execute(select(QuizAttempt).where(QuizAttempt.idempotency_key == payload.idempotency_key))
-        if existing_qa.scalar_one_or_none():
-            return {"idempotent_replay": True}
+        replay = await _replay(session, key)
+        if replay is not None:
+            return replay
 
     q_res = await session.execute(select(QuizQuestion).where(QuizQuestion.quiz_id == m.quiz_id).order_by(QuizQuestion.order_index))
     questions = q_res.scalars().all()
@@ -124,9 +126,13 @@ async def submit_reading(material_id: int, payload: ReadingSubmit, user: Current
         for r in results
     ]
 
-    qa = QuizAttempt(user_id=user.id, quiz_id=m.quiz_id, answers_json=payload.answers, score=score, max_score=total, passed=percent >= 60, results_json=results_json, idempotency_key=payload.idempotency_key, created_at=utcnow())
+    qa = QuizAttempt(user_id=user.id, quiz_id=m.quiz_id, answers_json=payload.answers, score=score, max_score=total, passed=percent >= 60, results_json=results_json, idempotency_key=key, created_at=utcnow())
     session.add(qa)
-    await session.flush()
+    try:
+        await session.flush()
+    except IntegrityError:
+        await session.rollback()
+        return (await _replay(session, key)) or {"idempotent_replay": True}
 
     # suggested vocab: content words of the text not in a stoplist (basic)
     suggested = _suggest_vocab(m.text)
@@ -141,18 +147,28 @@ async def submit_reading(material_id: int, payload: ReadingSubmit, user: Current
     await grant_xp(session, user, 8, "reading_completed", event_key=f"xp:reading:{user.id}:{material_id}:{qa.id}")
     await bump_daily(session, user, "reading_done")
 
-    try:
-        await session.commit()
-    except IntegrityError:
-        await session.rollback()
-        return {"idempotent_replay": True}
+    await session.commit()
+    return _result_view(score, total, percent, results_json, suggested)
 
+
+def _result_view(score: float, total: float, percent: float, results: list, suggested: list) -> dict:
     # recommended skills to improve
-    weak_subskills = sorted({r.subskill for r in results if r.correct is False and r.subskill})
+    weak_subskills = sorted({r["subskill"] for r in results if r["correct"] is False and r["subskill"]})
     return {
-        "score": score, "max_score": total, "percent": percent, "results": results_json,
+        "score": score, "max_score": total, "percent": percent, "results": results,
         "skills_to_improve": weak_subskills, "suggested_vocab": suggested,
     }
+
+
+async def _replay(session: DbDep, key: str | None) -> dict | None:
+    """The stored result for an already-submitted key, or None."""
+    res = await session.execute(
+        select(ReadingAttempt).join(QuizAttempt, ReadingAttempt.quiz_attempt_id == QuizAttempt.id).where(QuizAttempt.idempotency_key == key)
+    )
+    a = res.scalar_one_or_none()
+    if a is None:
+        return None
+    return _result_view(a.score, a.max_score, a.percent, a.results_json, a.suggested_vocab_json) | {"idempotent_replay": True}
 
 
 _STOP = {"the", "a", "an", "and", "or", "but", "in", "on", "at", "to", "of", "for", "is", "are", "was", "were", "be", "with", "as", "by", "it", "its", "this", "that", "i", "you", "he", "she", "we", "they", "his", "her", "their", "my", "your", "from", "not", "have", "has", "had", "do", "does", "did", "will", "would", "can", "could", "so", "if", "then", "than", "into", "out", "up", "down", "over", "about"}

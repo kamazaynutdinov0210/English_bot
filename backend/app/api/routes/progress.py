@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from datetime import timedelta
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Query
 from sqlalchemy import func, select
 
 from app.api.deps import CurrentUser, DbDep
@@ -19,6 +19,7 @@ from app.models import (
     UserAchievement,
     UserVocabularyCard,
     WritingSubmission,
+    XpEvent,
 )
 from app.services.engagement import get_or_create_daily_goal
 from app.timeutil import local_today, utcnow
@@ -96,6 +97,20 @@ async def daily_history(user: CurrentUser, session: DbDep, days: int = 30) -> li
          "new_words_done": g.new_words_done, "reviews_done": g.reviews_done, "lessons_done": g.lessons_done}
         for g in res.scalars().all()
     ]
+
+
+@router.get("/xp-history")
+async def xp_history(user: CurrentUser, session: DbDep, days: int = Query(30, ge=1, le=366)) -> list[dict]:
+    """XP per local day; days without XP are omitted."""
+    tz = user.settings.timezone if user.settings else "UTC"
+    since = local_today(tz) - timedelta(days=days - 1)
+    res = await session.execute(
+        select(XpEvent.local_date, func.sum(XpEvent.amount))
+        .where(XpEvent.user_id == user.id, XpEvent.local_date >= since)
+        .group_by(XpEvent.local_date)
+        .order_by(XpEvent.local_date)
+    )
+    return [{"local_date": d.isoformat(), "xp": int(xp)} for d, xp in res.all()]
 
 
 @router.get("/achievements")

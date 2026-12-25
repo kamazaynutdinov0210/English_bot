@@ -20,6 +20,7 @@ from app.models import (
     VideoAsset,
     VideoProgress,
 )
+from app.security import scoped_idempotency_key
 from app.services.engagement import grant_xp, record_activity
 from app.services.quiz import score_quiz
 from app.services.video import build_video_source, record_progress
@@ -129,8 +130,11 @@ async def start_lesson(lesson_id: int, user: CurrentUser, session: DbDep) -> dic
     lesson = await _get_published_lesson(session, lesson_id)
     prog = await _lesson_progress(session, user.id, lesson.id)
     if prog is None:
-        prog = LessonProgress(user_id=user.id, lesson_id=lesson.id, started_at=utcnow())
-        session.add(prog)
+        try:
+            async with session.begin_nested():
+                session.add(LessonProgress(user_id=user.id, lesson_id=lesson.id, started_at=utcnow()))
+        except IntegrityError:
+            pass  # a concurrent start created it
     elif prog.started_at is None:
         prog.started_at = utcnow()
     await record_activity(session, user, LearningEventType.LESSON_STARTED, event_key=f"lesson_started:{user.id}:{lesson.id}", entity_type="lesson", entity_id=lesson.id)
@@ -165,8 +169,9 @@ async def submit_lesson_quiz(lesson_id: int, payload: QuizSubmit, user: CurrentU
     if quiz is None:
         raise HTTPException(status_code=404, detail="no quiz")
 
-    if payload.idempotency_key:
-        prev = await session.execute(select(QuizAttempt).where(QuizAttempt.idempotency_key == payload.idempotency_key))
+    key = scoped_idempotency_key(user.id, quiz.id, payload.idempotency_key)
+    if key:
+        prev = await session.execute(select(QuizAttempt).where(QuizAttempt.idempotency_key == key))
         existing = prev.scalar_one_or_none()
         if existing:
             return {"score": existing.score, "max_score": existing.max_score, "passed": existing.passed, "results": existing.results_json, "idempotent_replay": True}
@@ -189,13 +194,22 @@ async def submit_lesson_quiz(lesson_id: int, payload: QuizSubmit, user: CurrentU
         for r in results
     ]
 
-    attempt = QuizAttempt(user_id=user.id, quiz_id=quiz.id, answers_json=payload.answers, score=score, max_score=total, passed=passed, results_json=results_json, idempotency_key=payload.idempotency_key, created_at=utcnow())
+    attempt = QuizAttempt(user_id=user.id, quiz_id=quiz.id, answers_json=payload.answers, score=score, max_score=total, passed=passed, results_json=results_json, idempotency_key=key, created_at=utcnow())
     session.add(attempt)
+    try:
+        await session.flush()
+    except IntegrityError:
+        # concurrent duplicate submit of the same key
+        await session.rollback()
+        prev = await session.execute(select(QuizAttempt).where(QuizAttempt.idempotency_key == key))
+        existing = prev.scalar_one()
+        return {"score": existing.score, "max_score": existing.max_score, "passed": existing.passed, "results": existing.results_json, "idempotent_replay": True}
 
     # update lesson progress (transactional)
     prog = await _lesson_progress(session, user.id, lesson.id)
     if prog is None:
-        prog = LessonProgress(user_id=user.id, lesson_id=lesson.id, started_at=utcnow())
+        # attempts is set explicitly: the column default only applies at flush
+        prog = LessonProgress(user_id=user.id, lesson_id=lesson.id, started_at=utcnow(), attempts=0)
         session.add(prog)
     prog.attempts += 1
     prog.best_quiz_ratio = max(prog.best_quiz_ratio or 0.0, ratio)
@@ -216,13 +230,7 @@ async def submit_lesson_quiz(lesson_id: int, payload: QuizSubmit, user: CurrentU
             await bump_daily(session, user, "lessons_done")
 
     await record_activity(session, user, LearningEventType.QUIZ_COMPLETED, event_key=f"quiz_completed:{attempt.id if attempt.id else lesson.id}:{user.id}:{prog.attempts}", entity_type="quiz", entity_id=quiz.id, payload={"passed": passed, "ratio": ratio})
-    try:
-        await session.commit()
-    except IntegrityError:
-        await session.rollback()
-        prev = await session.execute(select(QuizAttempt).where(QuizAttempt.idempotency_key == payload.idempotency_key))
-        existing = prev.scalar_one()
-        return {"score": existing.score, "max_score": existing.max_score, "passed": existing.passed, "results": existing.results_json, "idempotent_replay": True}
+    await session.commit()
 
     # XP for quiz (idempotent per lesson+attempt)
     await grant_xp(session, user, 5, "quiz_completed", event_key=f"xp:quiz:{user.id}:{lesson.id}:{prog.attempts}")

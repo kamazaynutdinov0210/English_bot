@@ -1,8 +1,10 @@
 /* Video player: provider-agnostic. Direct HTML5 + official YouTube IFrame API.
    Tracks TECHNICAL playback progress (not attention). Resume + captions. */
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MutableRefObject } from "react";
+import { useLang } from "../i18n/context";
 import { haptic } from "../telegram/webapp";
+import { Icon } from "./ma/icons";
 
 export interface VideoSource {
   provider: string;
@@ -22,7 +24,11 @@ interface Props {
   startAt?: number;
   onProgress?: (p: { position_sec: number; duration_sec: number; watched_ratio: number }) => void;
   fallbackLabel?: string;
+  /** Lets the page jump to the moment a question is about. */
+  seekRef?: MutableRefObject<((seconds: number) => void) | null>;
 }
+
+const SPEEDS = [0.75, 1, 1.25, 1.5];
 
 declare global { interface Window { YT?: any; onYouTubeIframeAPIReady?: () => void; } }
 
@@ -39,7 +45,9 @@ function loadYouTubeApi(): Promise<void> {
   return ytApiPromise;
 }
 
-export function VideoPlayer({ source, startAt = 0, onProgress, fallbackLabel }: Props) {
+export function VideoPlayer({ source, startAt = 0, onProgress, fallbackLabel, seekRef }: Props) {
+  const { t } = useLang();
+  const [speed, setSpeed] = useState(1);
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const ytRef = useRef<HTMLDivElement | null>(null);
   const playerRef = useRef<any>(null);
@@ -97,6 +105,31 @@ export function VideoPlayer({ source, startAt = 0, onProgress, fallbackLabel }: 
 
   const external = source.external_url || source.direct_url || source.embed_url;
 
+  function seek(seconds: number) {
+    if (provider === "youtube") { playerRef.current?.seekTo?.(seconds, true); playerRef.current?.playVideo?.(); return; }
+    const v = videoRef.current;
+    if (!v) return;
+    v.currentTime = Math.max(0, seconds);
+    void v.play().catch(() => {});
+    v.scrollIntoView({ behavior: "smooth", block: "center" });
+  }
+  if (seekRef) seekRef.current = seek;
+
+  function changeSpeed(next: number) {
+    setSpeed(next);
+    if (videoRef.current) videoRef.current.playbackRate = next;
+    playerRef.current?.setPlaybackRate?.(next);
+  }
+
+  const controls = (
+    <div className="m-row-flex m-wrap m-speeds" role="group" aria-label={t("playback_speed")}>
+      <button type="button" className="m-chip" aria-label={t("back_10s")} onClick={() => seek((provider === "youtube" ? playerRef.current?.getCurrentTime?.() ?? 0 : videoRef.current?.currentTime ?? 0) - 10)}>
+        <Icon name="replay" size={16} />10
+      </button>
+      {SPEEDS.map((s) => <button type="button" key={s} className="m-chip m-num" aria-pressed={speed === s} onClick={() => changeSpeed(s)}>{s}×</button>)}
+    </div>
+  );
+
   if (provider === "none") return null;
 
   if (provider === "youtube") {
@@ -104,8 +137,11 @@ export function VideoPlayer({ source, startAt = 0, onProgress, fallbackLabel }: 
       return <Fallback external={external} label={fallbackLabel} note={source.note} />;
     }
     return (
-      <div className="video-frame" data-testid="video-youtube">
-        <div ref={ytRef} />
+      <div className="m-stack m-stack--tight">
+        <div className="video-frame" data-testid="video-youtube">
+          <div ref={ytRef} />
+        </div>
+        {controls}
         {error && <Fallback external={external} label={fallbackLabel} note={error} />}
       </div>
     );
@@ -114,6 +150,7 @@ export function VideoPlayer({ source, startAt = 0, onProgress, fallbackLabel }: 
   // direct / hls
   const tracks = source.captions ?? [];
   return (
+    <div className="m-stack m-stack--tight">
     <div className="video-frame" data-testid="video-direct">
       <video ref={videoRef} controls playsInline preload="metadata" poster={source.poster_url ?? undefined} crossOrigin="anonymous">
         {source.direct_url && <source src={source.direct_url} />}
@@ -124,16 +161,18 @@ export function VideoPlayer({ source, startAt = 0, onProgress, fallbackLabel }: 
         {/* inline VTT content as data URL */}
         {tracks.map((tr, i) => (tr.content ? <track key={`c${i}`} kind="subtitles" srcLang={tr.lang ?? "en"} label={tr.label ?? tr.lang ?? "captions"} src={"data:text/vtt;charset=utf-8," + encodeURIComponent(tr.content)} /> : null))}
       </video>
-      {error && <Fallback external={external} label={fallbackLabel} note={error} />}
+    </div>
+    {controls}
+    {error && <Fallback external={external} label={fallbackLabel} note={error} />}
     </div>
   );
 }
 
 function Fallback({ external, label, note }: { external?: string | null; label?: string; note?: string | null }) {
   return (
-    <div className="card center">
-      <p className="hint">{note ?? "Video can't be embedded here."}</p>
-      {external && <a className="btn secondary" href={external} target="_blank" rel="noopener noreferrer">{label ?? "Open video"}</a>}
+    <div className="m-note m-note--warn m-stack m-stack--tight">
+      <p>{note ?? "Video can't be embedded here."}</p>
+      {external && <a className="m-btn m-btn--sm" href={external} target="_blank" rel="noopener noreferrer">{label ?? "Open video"}</a>}
     </div>
   );
 }

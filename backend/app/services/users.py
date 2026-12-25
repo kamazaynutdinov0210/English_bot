@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 from sqlalchemy import select
+from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import get_settings
@@ -54,8 +55,12 @@ async def get_or_create_user(session: AsyncSession, tg: TelegramUser, default_la
         created_at=utcnow(),
         last_active_at=utcnow(),
     )
-    session.add(user)
-    await session.flush()
+    try:
+        async with session.begin_nested():
+            session.add(user)
+    except IntegrityError:
+        # a concurrent first sign-in created the account
+        return await get_or_create_user(session, tg, default_language)
 
     user_settings = UserSettings(user_id=user.id)
     profile = LearnerProfile(user_id=user.id)

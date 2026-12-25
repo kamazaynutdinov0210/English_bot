@@ -16,6 +16,7 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 from app.api.routes import (
     admin,
     assessment,
+    assistant,
     auth,
     lessons,
     me,
@@ -101,7 +102,7 @@ def create_app() -> FastAPI:
         except Exception:  # noqa: BLE001
             return JSONResponse(status_code=503, content={"status": "not ready", "db": "error"})
 
-    for r in (auth.router, me.router, assessment.router, lessons.router, reading.router, writing.router, speaking.router, vocab.router, progress.router, admin.router, media.router):
+    for r in (auth.router, me.router, assessment.router, lessons.router, reading.router, writing.router, speaking.router, vocab.router, progress.router, assistant.router, admin.router, media.router):
         app.include_router(r, prefix="/api")
 
     # serve generated/licensed media

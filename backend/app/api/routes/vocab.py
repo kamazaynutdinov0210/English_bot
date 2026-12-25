@@ -18,6 +18,7 @@ from app.models import (
     UserVocabularyCard,
     VocabularyItem,
 )
+from app.security import scoped_idempotency_key
 from app.services.engagement import bump_daily, grant_xp, record_activity
 from app.services.vocab_srs import normalize_word, schedule_card
 from app.timeutil import local_today, utcnow
@@ -161,8 +162,9 @@ async def review_card(card_id: int, payload: ReviewIn, user: CurrentUser, sessio
     now = utcnow()
 
     # idempotent replay
-    if payload.idempotency_key:
-        prev = await session.execute(select(ReviewEvent).where(ReviewEvent.idempotency_key == payload.idempotency_key))
+    key = scoped_idempotency_key(user.id, card.id, payload.idempotency_key)
+    if key:
+        prev = await session.execute(select(ReviewEvent).where(ReviewEvent.idempotency_key == key))
         if prev.scalar_one_or_none():
             return {"ok": True, "idempotent_replay": True, "state": card.state.value, "due_at": card.due_at.isoformat()}
 
@@ -189,7 +191,7 @@ async def review_card(card_id: int, payload: ReviewIn, user: CurrentUser, sessio
         correct=payload.correct if payload.correct is not None else result.success,
         prev_interval_days=result.prev_interval_days, next_interval_days=result.next_interval_days,
         prev_due_at=card.due_at, next_due_at=snap.due_at, ease_before=result.ease_before, ease_after=result.ease_after,
-        repetitions_after=snap.repetitions, reviewed_at=now, local_date=today, idempotency_key=payload.idempotency_key,
+        repetitions_after=snap.repetitions, reviewed_at=now, local_date=today, idempotency_key=key,
     )
 
     prev_state = card.state

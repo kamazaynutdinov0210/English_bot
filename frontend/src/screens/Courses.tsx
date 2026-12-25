@@ -1,43 +1,46 @@
+/* Listening: video lessons grouped by course (transcripts + comprehension questions). */
+import { useState } from "react";
 import { useLang } from "../i18n/context";
-import { AsyncView, Card, useAsync } from "../components/ui";
-import { api } from "../api/client";
-import type { Route } from "../App";
+import { useAsync } from "../components/ui";
+import { EmptyState, Level, LevelFilter, Load, PageHead, Row } from "../components/ma/ui";
+import { fill, loadCourses } from "../lib/data";
+import type { Nav } from "../App";
 
-interface Course { id: number; slug: string; title: string; description?: string; cefr_level: string; topic?: string; }
-interface LessonBrief { id: number; title: string; description?: string; cefr_level: string; duration_seconds?: number; completed: boolean; quiz_passed: boolean; }
-
-export function Courses({ go }: { go: (r: Route) => void }) {
+export function Courses({ nav }: { nav: Nav }) {
   const { t } = useLang();
-  const courses = useAsync<Course[]>(() => api("/courses"), []);
+  const courses = useAsync(loadCourses, []);
+  const [level, setLevel] = useState<string | null>(null);
+
   return (
-    <div>
-      <h1>{t("courses")}</h1>
-      <AsyncView state={courses} empty={<p className="empty">{t("no_items")}</p>}>{(list) => (
-        <div>{list.map((c) => <CourseCard key={c.id} course={c} go={go} />)}</div>
-      )}</AsyncView>
+    <div className="m-stack">
+      <PageHead title={t("cat_listening")} onBack={nav.back} />
+      <p className="m-sub">{t("listening_intro")}</p>
+      <Load state={courses}>{(list) => {
+        const levels = [...new Set(list.map((c) => c.cefr_level))].sort();
+        const shown = list.filter((c) => !level || c.cefr_level === level);
+        return (
+          <div className="m-stack m-stack--loose">
+            <LevelFilter levels={levels} value={level} onChange={setLevel} />
+            {shown.length === 0 && <EmptyState icon="listening">{t("no_items")}</EmptyState>}
+            {shown.map((c) => (
+              <section className="m-section" key={c.id}>
+                <div className="m-section-head"><h2 className="m-h2">{c.title}</h2><Level level={c.cefr_level} /></div>
+                {c.description && <p className="m-sub m-small">{c.description}</p>}
+                <ul className="m-rows">
+                  {c.lessons.map((l) => (
+                    <Row key={l.id} icon="play" color="var(--c-listening)" title={l.title} done={l.completed}
+                      meta={<>
+                        {l.duration_seconds ? <span>{l.duration_seconds < 60 ? fill(t("seconds_n"), { n: l.duration_seconds }) : fill(t("minutes_n"), { n: Math.round(l.duration_seconds / 60) })}</span> : null}
+                        {l.quiz_passed && <span className="m-ok">{t("quiz_passed")}</span>}
+                      </>}
+                      onClick={() => nav.go({ name: "lesson", id: l.id })} />
+                  ))}
+                </ul>
+              </section>
+            ))}
+          </div>
+        );
+      }}</Load>
     </div>
   );
 }
-
-function CourseCard({ course, go }: { course: Course; go: (r: Route) => void }) {
-  const lessons = useAsync<LessonBrief[]>(() => api(`/courses/${course.id}/lessons`), [course.id]);
-  const { t } = useLang();
-  return (
-    <Card>
-      <div className="row spread"><strong>{course.title}</strong><span className="badge level">{course.cefr_level}</span></div>
-      {course.description && <p className="muted">{course.description}</p>}
-      <h3>{t("lessons")}</h3>
-      <AsyncView state={lessons}>{(ls) => (
-        <ul className="list">{ls.map((l) => (
-          <li key={l.id}>
-            <button className="block secondary" onClick={() => go({ name: "lesson", id: l.id })}>
-              <span className="row spread"><span>{l.completed ? "✅ " : ""}{l.title}</span><span className="tag">{l.duration_seconds ? `${Math.round(l.duration_seconds / 60)}m` : ""}</span></span>
-            </button>
-          </li>
-        ))}</ul>
-      )}</AsyncView>
-    </Card>
-  );
-}
-
-

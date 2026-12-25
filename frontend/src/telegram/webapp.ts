@@ -77,6 +77,8 @@ export function applyTelegramTheme(): void {
   root.style.setProperty("--safe-bottom", `${sa.bottom}px`);
   root.style.setProperty("--safe-left", `${sa.left}px`);
   root.style.setProperty("--safe-right", `${sa.right}px`);
+  // fullscreen mode: Telegram's own header controls overlap the content area
+  root.style.setProperty("--content-safe-top", `${wa?.contentSafeAreaInset?.top ?? 0}px`);
   if (wa?.viewportStableHeight) root.style.setProperty("--tg-viewport-height", `${wa.viewportStableHeight}px`);
 }
 
@@ -88,6 +90,7 @@ export function initTelegram(): void {
   applyTelegramTheme();
   wa.onEvent?.("themeChanged", applyTelegramTheme);
   wa.onEvent?.("safeAreaChanged", applyTelegramTheme);
+  wa.onEvent?.("contentSafeAreaChanged", applyTelegramTheme);
   wa.onEvent?.("viewportChanged", applyTelegramTheme);
 }
 
@@ -97,4 +100,13 @@ export function haptic(kind: "success" | "error" | "warning" | "light" = "light"
     if (kind === "success" || kind === "error" || kind === "warning") wa?.HapticFeedback?.notificationOccurred(kind);
     else wa?.HapticFeedback?.impactOccurred("light");
   } catch { /* ignore */ }
+}
+
+/** Match Telegram's header/background to the app, or (null) hand them back to the user's theme. */
+export function setChromeColor(color: string | null): void {
+  const wa = webApp();
+  try {
+    wa?.setHeaderColor?.(color ?? "bg_color");
+    wa?.setBackgroundColor?.(color ?? "bg_color");
+  } catch { /* older clients */ }
 }

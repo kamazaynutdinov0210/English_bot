@@ -137,7 +137,8 @@ async def submit_attempt(*, session_id: int, user_id: int, audio: StoredAudio, i
 
         settings = get_settings()
         allowed = [m.strip() for m in settings.allowed_audio_mimes.split(",") if m.strip()]
-        mime = (audio.content_type or "").lower().strip()
+        # browsers append codec parameters, e.g. "audio/webm;codecs=opus"
+        mime = (audio.content_type or "").split(";")[0].lower().strip()
         # A missing Content-Type must not bypass the allow-list.
         if mime not in allowed:
             raise HTTPException(status_code=415, detail=f"mime type not allowed: {mime or 'unknown'}")
@@ -311,7 +312,7 @@ async def submit_attempt(*, session_id: int, user_id: int, audio: StoredAudio, i
         res_ev = await session.execute(select(SpeakingEvaluation).where(SpeakingEvaluation.attempt_id == attempt.id).order_by(SpeakingEvaluation.created_at.desc()))
         ev = res_ev.scalars().first()
 
-        message = "Speaking feedback ready." if attempt.evaluation_status == EvaluationStatus.SUCCEEDED and ev is not None else "Your voice was saved, but automatic feedback is unavailable right now (speech transcription unavailable). Please retry."
+        message = "Speaking feedback ready." if attempt.evaluation_status == EvaluationStatus.SUCCEEDED and ev is not None else "Automatic feedback is unavailable right now (speech transcription unavailable). Please retry."
 
         return {
             "attempt_id": attempt.id,

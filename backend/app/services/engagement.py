@@ -149,8 +149,13 @@ async def get_or_create_daily_goal(session: AsyncSession, user: User, local_date
         new_words_target=new_words_target,
         goal_target=goal_target,
     )
-    session.add(goal)
-    await session.flush()
+    try:
+        async with session.begin_nested():
+            session.add(goal)
+    except IntegrityError:
+        # a concurrent request created today's row first
+        res = await session.execute(select(DailyGoal).where(DailyGoal.user_id == user.id, DailyGoal.local_date == local_date))
+        return res.scalar_one()
     return goal
 
 

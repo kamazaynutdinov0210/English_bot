@@ -1,96 +1,184 @@
-import { useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { api } from "../api/client";
 import { useLang } from "../i18n/context";
 import { haptic } from "../telegram/webapp";
-import { AsyncView, Card, useAsync } from "../components/ui";
+import { useAsync } from "../components/ui";
+import { Icon } from "../components/ma/icons";
+import { QuestionBlock, type Question, type Result } from "../components/ma/questions";
+import { useRewards } from "../components/ma/rewards";
+import { EmptyState, Level, LevelFilter, Load, PageHead, Row, Section, Segmented } from "../components/ma/ui";
+import { WordSheet } from "../components/ma/word";
+import { fill, formatDate, newKey, type ReadingAttempt, type ReadingMaterial, type VocabItem } from "../lib/data";
+import { WordChips } from "./Lesson";
+import type { Nav } from "../App";
 
-interface Material { id: number; title: string; cefr_level: string; topic?: string; word_count: number; material_type: string; completed: boolean; }
-interface ReadingDetail { id: number; title: string; text: string; cefr_level: string; questions: { id: number; question_type: string; prompt: string; content: Record<string, unknown>; subskill?: string }[]; }
-interface ReadingAttempt { id: number; material_id: number; percent: number; score: number; max_score: number; created_at: string; }
+interface ReadingDetail { id: number; title: string; text: string; cefr_level: string; topic?: string | null; word_count: number; questions: Question[]; }
+interface SubmitResult { percent: number; score: number; max_score: number; results: (Result & { question_id: number })[]; suggested_vocab?: string[]; skills_to_improve?: string[]; }
 
-export function Reading() {
-  const { t } = useLang();
-  const [open, setOpen] = useState<ReadingDetail | null>(null);
-  const list = useAsync<Material[]>(() => api("/reading"), []);
+export function Reading({ id, nav }: { id?: number; nav: Nav }) {
+  return id === undefined ? <ReadingList nav={nav} /> : <Article key={id} id={id} nav={nav} />;
+}
+
+function ReadingList({ nav }: { nav: Nav }) {
+  const { t, lang } = useLang();
+  const list = useAsync<ReadingMaterial[]>(() => api("/reading"), []);
   const history = useAsync<ReadingAttempt[]>(() => api("/reading/history/me"), []);
-  const [showHistory, setShowHistory] = useState(false);
-
-  if (open) return <ReadingArticle mat={open} back={() => setOpen(null)} />;
+  const [tab, setTab] = useState<"library" | "history">("library");
+  const [level, setLevel] = useState<string | null>(null);
 
   return (
-    <div>
-      <h1>{t("reading_title")}</h1>
-      <AsyncView state={list} empty={<p className="empty">{t("no_items")}</p>}>{(ms) => (
-        <ul className="list">{ms.map((m) => (
-          <li key={m.id}><button className="block secondary" onClick={async () => { const d = await api<ReadingDetail>(`/reading/${m.id}`); setOpen(d); }}>
-            <span className="row spread"><span>{m.completed ? "✅ " : ""}{m.title}</span><span className="badge level">{m.cefr_level}</span></span>
-            <span className="hint">{m.topic ?? ""} · {m.word_count} {t("word_count")}</span>
-          </button></li>
-        ))}</ul>
-      )}</AsyncView>
-
-      <Card>
-        <div className="row spread">
-          <h3>{t("reading_history")}</h3>
-          <button className="ghost" onClick={() => setShowHistory((v) => !v)} aria-expanded={showHistory}>{showHistory ? "▲" : "▼"}</button>
-        </div>
-        {showHistory && (
-          <>
-            {history.loading && <p className="hint">{t("loading")}</p>}
-            {history.error && <p className="error">{history.error}</p>}
-            {!history.loading && !(history.data ?? []).length && <p className="hint">{t("empty")}</p>}
-            <ul className="list">
-              {(history.data ?? []).map((a) => {
-                const mat = (list.data ?? []).find((m) => m.id === a.material_id);
-                return (
-                  <li key={a.id} className="row spread">
-                    <span>{mat?.title ?? `#${a.material_id}`} <span className="hint">{a.created_at.slice(0, 10)}</span></span>
-                    <span className="badge level">{Math.round(a.percent)}%</span>
-                  </li>
-                );
-              })}
-            </ul>
-          </>
-        )}
-      </Card>
+    <div className="m-stack">
+      <PageHead title={t("reading_title")} onBack={nav.back} />
+      <Segmented label={t("reading_title")} value={tab} onChange={setTab} options={[{ value: "library", label: t("library") }, { value: "history", label: t("history") }]} />
+      {tab === "library" ? (
+        <Load state={list}>{(items) => {
+          const levels = [...new Set(items.map((m) => m.cefr_level))].sort();
+          const shown = items.filter((m) => !level || m.cefr_level === level);
+          return (
+            <>
+              <LevelFilter levels={levels} value={level} onChange={setLevel} />
+              {shown.length === 0 ? <EmptyState icon="reading">{t("no_items")}</EmptyState> : (
+                <ul className="m-rows">
+                  {shown.map((m) => (
+                    <Row key={m.id} icon="reading" color="var(--c-reading)" title={m.title} done={m.completed}
+                      meta={<><span>{m.cefr_level}</span>{m.topic && <span>{m.topic}</span>}<span>{m.word_count} {t("word_count")}</span></>}
+                      onClick={() => nav.go({ name: "reading", id: m.id })} />
+                  ))}
+                </ul>
+              )}
+            </>
+          );
+        }}</Load>
+      ) : (
+        <Load state={history}>{(attempts) => attempts.length === 0 ? <EmptyState icon="clock">{t("empty")}</EmptyState> : (
+          <ul className="m-rows">
+            {attempts.map((a) => (
+              <Row key={a.id} title={list.data?.find((m) => m.id === a.material_id)?.title ?? `#${a.material_id}`}
+                meta={<><span>{formatDate(a.created_at, lang)}</span><span>{fill(t("n_of_m"), { n: a.score, m: a.max_score })}</span></>}
+                right={<strong className="m-num">{Math.round(a.percent)}%</strong>}
+                onClick={() => nav.go({ name: "reading", id: a.material_id })} />
+            ))}
+          </ul>
+        )}</Load>
+      )}
     </div>
   );
 }
 
-function ReadingArticle({ mat, back }: { mat: ReadingDetail; back: () => void }) {
+/** Split a paragraph so that words present in the vocabulary catalogue become tappable. */
+function annotate(text: string, words: Map<string, VocabItem>, pattern: RegExp | null, onPick: (w: VocabItem) => void) {
+  if (!pattern) return text;
+  return text.split(pattern).map((part, i) => {
+    const lower = part.toLowerCase();
+    // the pattern also matches regular plurals of catalogue words
+    const item = i % 2 ? words.get(lower) ?? words.get(lower.replace(/s$/, "")) ?? words.get(lower.replace(/es$/, "")) : undefined;
+    return item ? <button key={i} type="button" className="m-word" onClick={() => onPick(item)}>{part}</button> : part;
+  });
+}
+
+const SIZES = [16, 18, 21];
+
+function Article({ id, nav }: { id: number; nav: Nav }) {
   const { t } = useLang();
+  const { checkRewards, toast } = useRewards();
+  const detail = useAsync<ReadingDetail>(() => api(`/reading/${id}`), [id]);
+  const catalog = useAsync<VocabItem[]>(() => api("/vocab/catalog?limit=500"), []);
+  const [word, setWord] = useState<VocabItem | null>(null);
+  const [size, setSize] = useState(() => { try { return Number(localStorage.getItem("reader_size")) || 18; } catch { return 18; } });
+  const [read, setRead] = useState(0);
+  const articleRef = useRef<HTMLElement>(null);
   const [answers, setAnswers] = useState<Record<string, unknown>>({});
-  const [result, setResult] = useState<{ percent: number; results: { question_id: number; correct: boolean | null; correct_answer: unknown; explanation?: string }[]; suggested_vocab?: string[] } | null>(null);
+  const [result, setResult] = useState<SubmitResult | null>(null);
   const [busy, setBusy] = useState(false);
+  const [key, setKey] = useState(() => newKey(`reading-${id}`));
+
+  const { words, pattern } = useMemo(() => {
+    const map = new Map((catalog.data ?? []).map((v) => [v.english.toLowerCase(), v]));
+    const alts = [...map.keys()].filter((w) => w.length > 2).sort((a, b) => b.length - a.length).map((w) => w.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"));
+    return { words: map, pattern: alts.length ? new RegExp(`(?<![\\p{L}'])((?:${alts.join("|")})(?:es|s)?)(?![\\p{L}'])`, "giu") : null };
+  }, [catalog.data]);
+
+  useEffect(() => {
+    const onScroll = () => {
+      const el = articleRef.current;
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const seen = (window.innerHeight - r.top) / Math.max(1, r.height);
+      setRead((prev) => Math.max(prev, Math.min(1, Math.max(0, seen))));
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [detail.data, size]);
+
+  function changeSize(dir: 1 | -1) {
+    const next = SIZES[Math.min(SIZES.length - 1, Math.max(0, SIZES.indexOf(size) + dir))] ?? 18;
+    setSize(next);
+    try { localStorage.setItem("reader_size", String(next)); } catch { /* ignore */ }
+  }
 
   async function submit() {
     setBusy(true);
-    try { const r = await api<{ percent: number; results: never[]; suggested_vocab: string[] }>(`/reading/${mat.id}/submit`, { method: "POST", body: { answers, idempotency_key: `reading-${mat.id}-${Object.keys(answers).length}` } }); setResult(r as never); haptic("success"); }
+    try {
+      const r = await api<SubmitResult>(`/reading/${id}/submit`, { method: "POST", body: { answers, idempotency_key: key } });
+      setResult(r); haptic("success"); void checkRewards();
+    } catch (e) { toast((e as Error).message, "error"); }
     finally { setBusy(false); }
   }
 
   return (
-    <div>
-      <button className="ghost" onClick={back}>← {t("back")}</button>
-      <h1>{mat.title}</h1><span className="badge level">{mat.cefr_level}</span>
-      <Card><p style={{ whiteSpace: "pre-wrap" }}>{mat.text}</p></Card>
-      <Card>
-        {mat.questions.map((q, i) => {
-          const res = result?.results.find((r) => r.question_id === q.id);
-          const opts = q.content.options as string[] | undefined;
-          return (
-            <div key={q.id} style={{ marginBottom: 12 }}>
-              <p><strong>{i + 1}. {q.prompt}</strong></p>
-              {opts ? <div>{opts.map((o, j) => <button key={j} disabled={!!result} className={"quiz-opt" + (answers[String(q.id)] === o ? " correct" : "")} onClick={() => setAnswers((a) => ({ ...a, [String(q.id)]: o }))}>{o}</button>)}</div>
-                : q.question_type === "true_false" || q.question_type === "true_false_not_given"
-                  ? <div className="chips">{(q.question_type === "true_false" ? ["true", "false"] : ["true", "false", "not given"]).map((v) => <button key={v} disabled={!!result} className={"chip" + (answers[String(q.id)] === v ? " active" : "")} onClick={() => setAnswers((a) => ({ ...a, [String(q.id)]: v }))}>{v}</button>)}</div>
-                  : <input disabled={!!result} value={(answers[String(q.id)] as string) ?? ""} onChange={(e) => setAnswers((a) => ({ ...a, [String(q.id)]: e.target.value }))} />}
-              {res && <p className="hint">{res.correct ? `✓ ${t("correct")}` : `✗ ${t("not_correct")}`}{res.explanation ? ` — ${res.explanation}` : ""}</p>}
+    <div className="m-stack">
+      <Load state={detail} rows={3} height={140}>{(m) => (
+        <>
+          <PageHead title={m.title} onBack={nav.back} />
+          <div className="m-row-flex m-between">
+            <div className="m-row-flex m-wrap"><Level level={m.cefr_level} /><span className="m-muted">{m.word_count} {t("word_count")}</span></div>
+            <div className="m-row-flex" style={{ gap: 6 }}>
+              <button className="m-iconbtn" onClick={() => changeSize(-1)} disabled={size === SIZES[0]} aria-label={t("text_smaller")}><span style={{ fontSize: 13 }}>A</span></button>
+              <button className="m-iconbtn" onClick={() => changeSize(1)} disabled={size === SIZES[SIZES.length - 1]} aria-label={t("text_larger")}><span style={{ fontSize: 20 }}>A</span></button>
             </div>
-          );
-        })}
-        {!result ? <button className="block" disabled={busy} onClick={submit}>{t("submit")}</button> : <><h3>{result.percent}%</h3>{(result.suggested_vocab?.length ?? 0) > 0 && <><h4>{t("recommended_review")}</h4><div className="chips">{result.suggested_vocab!.map((w) => <span className="chip" key={w}>{w}</span>)}</div></>}</>}
-      </Card>
+          </div>
+          <div className="m-readbar" role="progressbar" aria-label={t("reading_progress")} aria-valuenow={Math.round(read * 100)} aria-valuemin={0} aria-valuemax={100}>
+            <span style={{ transform: `scaleX(${read})` }} />
+          </div>
+          <article className="m-reader" ref={articleRef} lang="en" style={{ "--reader-size": `${size}px` } as React.CSSProperties}>
+            {m.text.split(/\n+/).filter(Boolean).map((p, i) => <p key={i}>{annotate(p, words, pattern, setWord)}</p>)}
+          </article>
+          {pattern && m.text.search(pattern) >= 0 && <p className="m-muted">{t("tap_words_hint")}</p>}
+          <button className="m-btn" onClick={() => nav.go({ name: "assistant", context: { kind: "reading", title: m.title, text: m.text } })}>
+            <Icon name="spark" size={18} />{t("ask_about_text")}
+          </button>
+
+          {m.questions.length > 0 && (
+            <Section title={t("comprehension")}>
+              <div className="m-panel">
+                {m.questions.map((q, i) => (
+                  <div key={q.id} className="m-question">
+                    <QuestionBlock q={q} number={i + 1} value={answers[String(q.id)]} result={result?.results.find((r) => r.question_id === q.id)}
+                      onChange={(v) => setAnswers((a) => ({ ...a, [String(q.id)]: v }))} />
+                  </div>
+                ))}
+              </div>
+              {!result ? (
+                <button className="m-btn m-btn--primary m-btn--block" disabled={busy || Object.keys(answers).length === 0} onClick={submit}>{t("submit")}</button>
+              ) : (
+                <div className="m-panel m-stack m-stack--tight" role="status">
+                  <p className="m-row-flex m-between"><span className="m-h2">{t("quiz_result")}</span><span className="m-score m-num">{Math.round(result.percent)}%</span></p>
+                  {!!result.skills_to_improve?.length && <p className="m-sub">{t("weak_skills")}: {result.skills_to_improve.map((s) => s.replace(/_/g, " ")).join(", ")}</p>}
+                  <button className="m-btn" onClick={() => { setResult(null); setAnswers({}); setKey(newKey(`reading-${id}`)); }}>{t("try_again")}</button>
+                </div>
+              )}
+              {!!result?.suggested_vocab?.length && <Section title={t("recommended_review")}><WordChips words={result.suggested_vocab} source="reading" /></Section>}
+            </Section>
+          )}
+        </>
+      )}</Load>
+      {!detail.data && <PageHead title={t("reading_title")} onBack={nav.back} />}
+
+      {word && (
+        <WordSheet item={word} onClose={() => setWord(null)} onAdded={() => {}}
+          onAsk={() => nav.go({ name: "assistant", context: { kind: "word", title: word.english, text: detail.data?.text ?? "" } })} />
+      )}
     </div>
   );
 }
