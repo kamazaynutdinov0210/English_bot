@@ -3,6 +3,8 @@ import { api, authenticate } from "./api/client";
 import { getInitData, haptic, initTelegram, isInsideTelegram, setChromeColor, webApp } from "./telegram/webapp";
 import { normalizeLang, type Key, type Lang } from "./i18n";
 import { LangProvider, useLang } from "./i18n/context";
+import { Brand } from "./components/ma/art";
+import { HelpSheet } from "./components/ma/help";
 import { Icon, type IconName } from "./components/ma/icons";
 import { RewardsProvider } from "./components/ma/rewards";
 import { Skeleton } from "./components/ma/ui";
@@ -17,7 +19,7 @@ import { Reading } from "./screens/Reading";
 import { Writing } from "./screens/Writing";
 import { Vocab } from "./screens/Vocab";
 import { Review } from "./screens/Review";
-import { Progress } from "./screens/Progress";
+import { Progress, type ProgressTab } from "./screens/Progress";
 import { Settings } from "./screens/Settings";
 import { Admin } from "./screens/Admin";
 import { Profile } from "./screens/Profile";
@@ -35,7 +37,7 @@ export interface Me {
 export type Route =
   | { name: "today" } | { name: "learn" } | { name: "grammar" } | { name: "courses" } | { name: "lesson"; id: number }
   | { name: "reading"; id?: number } | { name: "writing"; id?: number } | { name: "vocab" } | { name: "review" }
-  | { name: "progress" } | { name: "settings" } | { name: "admin" }
+  | { name: "progress"; tab?: ProgressTab } | { name: "settings" } | { name: "admin" }
   | { name: "placement" } | { name: "profile" } | { name: "speaking"; id?: string }
   | { name: "assistant"; context?: AssistantContext };
 
@@ -43,21 +45,13 @@ export interface Nav { go: (r: Route) => void; back: (() => void) | undefined; }
 
 type TabName = "today" | "learn" | "vocab" | "progress" | "profile";
 
-const TABS: { name: TabName; icon: IconName; key: Key }[] = [
+// Phones show four tabs, as in the design; there Vocabulary opens from Home and Learn.
+const TABS: { name: TabName; icon: IconName; key: Key; sideOnly?: boolean }[] = [
   { name: "today", icon: "home", key: "nav_home" },
   { name: "learn", icon: "learn", key: "nav_learn" },
-  { name: "vocab", icon: "cards", key: "nav_vocab" },
+  { name: "vocab", icon: "words", key: "vocab_title", sideOnly: true },
   { name: "progress", icon: "chart", key: "nav_progress" },
   { name: "profile", icon: "user", key: "profile_title" },
-];
-
-const SIDE_LINKS: { name: "grammar" | "courses" | "reading" | "writing" | "speaking" | "assistant"; icon: IconName; key: Key }[] = [
-  { name: "grammar", icon: "grammar", key: "cat_grammar" },
-  { name: "reading", icon: "reading", key: "reading_title" },
-  { name: "courses", icon: "listening", key: "cat_listening" },
-  { name: "writing", icon: "writing", key: "writing_title" },
-  { name: "speaking", icon: "mic", key: "speaking_title" },
-  { name: "assistant", icon: "spark", key: "assistant_title" },
 ];
 
 const TAB_OF: Record<Route["name"], TabName> = {
@@ -72,6 +66,7 @@ export default function App() {
   const [phase, setPhase] = useState<"loading" | "onboarding" | "placement" | "ready" | "error">("loading");
   const [error, setError] = useState<string | null>(null);
   const [stack, setStack] = useState<Route[]>([{ name: "today" }]);
+  const [move, setMove] = useState<"tab" | "push" | "pop">("tab"); // which way the next screen slides in
   const [offline, setOffline] = useState(!navigator.onLine);
   const route = stack[stack.length - 1];
 
@@ -83,9 +78,9 @@ export default function App() {
 
   const reloadMe = useCallback(async () => { const m = await api<Me>("/me"); setMe(m); return m; }, []);
 
-  const go = useCallback((r: Route) => setStack((s) => [...s, r]), []);
-  const reset = useCallback((r: Route) => setStack([r]), []);
-  const back = useCallback(() => setStack((s) => (s.length > 1 ? s.slice(0, -1) : [{ name: "today" }])), []);
+  const go = useCallback((r: Route) => { setMove("push"); setStack((s) => [...s, r]); }, []);
+  const reset = useCallback((r: Route) => { setMove("tab"); setStack([r]); }, []);
+  const back = useCallback(() => { setMove("pop"); setStack((s) => (s.length > 1 ? s.slice(0, -1) : [{ name: "today" }])); }, []);
 
   useEffect(() => {
     initTelegram();
@@ -112,7 +107,7 @@ export default function App() {
   const isAdmin = route.name === "admin";
   useEffect(() => {
     document.documentElement.classList.toggle("ma-mode", !isAdmin);
-    setChromeColor(isAdmin ? null : "#080b18");
+    setChromeColor(isAdmin ? null : "#030820");
   }, [isAdmin]);
 
   // Telegram BackButton
@@ -129,7 +124,7 @@ export default function App() {
   return (
     <LangProvider initial={lang}>
       <AppShell
-        me={me} phase={phase} error={error} route={route} depth={stack.length} go={go} reset={reset} back={canBack ? back : undefined} offline={offline}
+        me={me} phase={phase} error={error} route={route} move={move} go={go} reset={reset} back={canBack ? back : undefined} offline={offline}
         onLangChange={setLang} reloadMe={reloadMe} onPhase={setPhase}
       />
     </LangProvider>
@@ -155,13 +150,14 @@ function useKeyboardOpen(route: Route): boolean {
 }
 
 function AppShell(props: {
-  me: Me | null; phase: string; error: string | null; route: Route; depth: number; go: (r: Route) => void; reset: (r: Route) => void;
+  me: Me | null; phase: string; error: string | null; route: Route; move: string; go: (r: Route) => void; reset: (r: Route) => void;
   back: (() => void) | undefined; offline: boolean;
   onLangChange: (l: Lang) => void; reloadMe: () => Promise<Me>; onPhase: (p: "onboarding" | "placement" | "ready") => void;
 }) {
   const { t } = useLang();
-  const { me, phase, error, route, go, reset, back, offline } = props;
+  const { me, phase, error, route, move, go, reset, back, offline } = props;
   const kbOpen = useKeyboardOpen(route);
+  const [help, setHelp] = useState(false);
 
   const bare = (children: ReactNode) => <div className={"ma" + (kbOpen ? " kb-open" : "")} style={{ paddingLeft: 0 }}><main className="m-main m-main--narrow">{children}</main></div>;
 
@@ -196,46 +192,56 @@ function AppShell(props: {
     case "assistant": screen = <Assistant context={route.context} nav={nav} />; break;
     case "vocab": screen = <Vocab nav={nav} />; break;
     case "review": screen = <Review nav={nav} />; break;
-    case "progress": screen = <Progress nav={nav} />; break;
+    case "progress": screen = <Progress tab={route.tab} nav={nav} />; break;
     case "settings": screen = <Settings me={me!} nav={nav} onChange={props.reloadMe} onLangChange={props.onLangChange} />; break;
     case "placement": screen = <Placement onDone={() => finishPlacement("progress")} onSkip={() => finishPlacement("progress")} />; break;
     case "profile": screen = <Profile me={me!} nav={nav} />; break;
   }
 
   const activeTab = TAB_OF[route.name];
-  const openTab = (name: TabName) => { haptic("light"); reset({ name }); };
+  const openTab = (name: TabName | "settings") => { haptic("light"); reset({ name }); };
   const screenKey = route.name + ("id" in route ? String(route.id ?? "") : "");
+  const current = (name: string) => (route.name === name ? "page" : route.name !== "settings" && activeTab === name ? "true" : undefined);
 
   return (
     <RewardsProvider onChange={props.reloadMe}>
       <div className={"ma" + (kbOpen ? " kb-open" : "")}>
         <nav className="m-side" aria-label={t("main_navigation")}>
-          <div className="m-brand"><Icon name="spark" />{t("app_title")}</div>
+          <Brand />
           {TABS.map((tab) => (
-            <button key={tab.name} className="m-navitem" aria-current={activeTab === tab.name && route.name === tab.name ? "page" : undefined} onClick={() => openTab(tab.name)}>
-              <Icon name={tab.icon} size={20} />{t(tab.key)}
-            </button>
+            <button key={tab.name} className="m-navitem" aria-current={current(tab.name)} onClick={() => openTab(tab.name)}><Icon name={tab.icon} />{t(tab.key)}</button>
           ))}
           <hr />
-          {SIDE_LINKS.map((l) => (
-            <button key={l.name} className="m-navitem" aria-current={route.name === l.name ? "page" : undefined} onClick={() => reset({ name: l.name })}>
-              <Icon name={l.icon} size={20} />{t(l.key)}
-            </button>
-          ))}
+          <button className="m-navitem" aria-current={current("settings")} onClick={() => openTab("settings")}><Icon name="settings" />{t("settings_title")}</button>
+          <button className="m-navitem" onClick={() => setHelp(true)}><Icon name="help" />{t("help")}</button>
+          <LevelCard level={me!.diagnosed_level} onClick={() => (me!.diagnosed_level ? openTab("progress") : go({ name: "placement" }))} />
         </nav>
         <main className={"m-main" + (["today", "learn", "progress"].includes(route.name) ? "" : " m-main--narrow")}>
           {offline && <div className="m-note m-note--warn" role="alert" style={{ marginBottom: 12 }}>{t("offline")}</div>}
-          <div className="m-screen" key={screenKey}>{screen}</div>
+          <div className={`m-screen m-screen--${move}`} key={screenKey}>{screen}</div>
         </main>
         <nav className="m-tabs" aria-label={t("main_navigation")}>
-          {TABS.map((tab) => (
-            <button key={tab.name} aria-current={activeTab === tab.name ? "page" : undefined} onClick={() => openTab(tab.name)}>
-              <Icon name={tab.icon} /><span>{t(tab.key)}</span>
+          {TABS.filter((tab) => !tab.sideOnly).map((tab) => (
+            <button key={tab.name} aria-current={(activeTab === "vocab" ? "learn" : activeTab) === tab.name ? "page" : undefined} onClick={() => openTab(tab.name)}>
+              <Icon name={tab.icon} size={26} /><span>{t(tab.key)}</span>
             </button>
           ))}
         </nav>
+        {help && <HelpSheet nav={nav} onClose={() => setHelp(false)} />}
       </div>
     </RewardsProvider>
+  );
+}
+
+function LevelCard({ level, onClick }: { level: string | null; onClick: () => void }) {
+  const { t } = useLang();
+  return (
+    <button className="m-levelcard" onClick={onClick}>
+      <span>{t("cefr_level")}</span>
+      <b>{level ?? "—"}</b>
+      <span>{level ? t(`cefr_${level}` as Key) : t("start_placement")}</span>
+      <svg viewBox="0 0 24 24" width="30" height="30" aria-hidden="true"><rect x="3" y="14" width="4.5" height="7" rx="1.2" /><rect x="9.8" y="9" width="4.5" height="12" rx="1.2" /><rect x="16.5" y="3" width="4.5" height="18" rx="1.2" /></svg>
+    </button>
   );
 }
 

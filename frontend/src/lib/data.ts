@@ -1,9 +1,10 @@
 /* Shared API response types + tiny helpers for the student app. Mirrors the existing backend. */
 import { api } from "../api/client";
+import type { Key } from "../i18n";
 
 export interface Course { id: number; slug: string; title: string; description?: string | null; cefr_level: string; topic?: string | null; }
 export interface LessonBrief {
-  id: number; title: string; description?: string | null; cefr_level: string; topic?: string | null;
+  id: number; title: string; description?: string | null; learning_objective?: string | null; cefr_level: string; topic?: string | null;
   duration_seconds?: number | null; completed: boolean; quiz_passed: boolean;
 }
 export interface CourseWithLessons extends Course { lessons: LessonBrief[]; }
@@ -34,7 +35,7 @@ export interface SpeakingEval {
   strengths: string[]; errors: { quote: string; issue: string; suggestion: string; dim: string }[];
   recommendations: string[]; follow_ups: string[]; disclaimer?: string | null; confidence: number;
 }
-export interface SpeakingHistoryItem { attempt_id: number; evaluation_status: string; transcript_text: string | null; created_at: string | null; evaluation: SpeakingEval | null; }
+export interface SpeakingHistoryItem { attempt_id: number; session_id: number; evaluation_status: string; transcript_text: string | null; created_at: string | null; evaluation: SpeakingEval | null; }
 
 export interface VocabItem {
   id: number; english: string; ipa?: string | null; part_of_speech?: string | null; audio_url?: string | null; image_url?: string | null; image_alt?: string | null;
@@ -66,6 +67,26 @@ export async function loadCourses(): Promise<CourseWithLessons[]> {
   const courses = await api<Course[]>("/courses");
   return Promise.all(courses.map(async (c) => ({ ...c, lessons: await api<LessonBrief[]>(`/courses/${c.id}/lessons`) })));
 }
+
+export async function loadContent() {
+  const [courses, reading, tasks, history] = await Promise.all([
+    loadCourses(), api<ReadingMaterial[]>("/reading"), api<WritingTask[]>("/writing/tasks"), api<Submission[]>("/writing/history"),
+  ]);
+  const lessons = courses.flatMap((c) => c.lessons);
+  const tried = new Set(history.map((s) => s.task_id));
+  const share = (done: number, total: number) => ({ done, total });
+  const lessonShare = share(lessons.filter((l) => l.completed).length, lessons.length);
+  const readingShare = share(reading.filter((r) => r.completed).length, reading.length);
+  const writingShare = share(tasks.filter((x) => tried.has(x.id)).length, tasks.length);
+  return {
+    nextLesson: lessons.find((l) => !l.completed), nextReading: reading.find((r) => !r.completed), nextTask: tasks.find((x) => !tried.has(x.id)),
+    grammar: share(lessons.filter((l) => l.completed && isGrammarLesson(l)).length, lessons.filter(isGrammarLesson).length),
+    lessons: lessonShare, reading: readingShare, writing: writingShare,
+    overall: share(lessonShare.done + readingShare.done + writingShare.done, lessonShare.total + readingShare.total + writingShare.total),
+  };
+}
+
+export const percent = ({ done, total }: { done: number; total: number }) => (total ? Math.round((done / total) * 100) : 0);
 
 /* Lessons the Grammar area shows. The content model has no "grammar" flag, so this follows lesson topic tags. */
 const GRAMMAR_TOPIC = /grammar|demonstrative|tense|article|preposition|modal|conditional|pronoun|verb|adjective|adverb|clause/i;
@@ -101,9 +122,24 @@ export function lastDays(today: string, n: number): string[] {
   return Array.from({ length: n }, (_, i) => new Date(end - (n - 1 - i) * 86_400_000).toISOString().slice(0, 10));
 }
 
-export function weekday(day: string, lang: string): string {
+export function weekday(day: string, lang: string, width: "narrow" | "short" = "narrow"): string {
   const [y, m, d] = day.split("-").map(Number);
-  return new Intl.DateTimeFormat(lang, { weekday: "narrow", timeZone: "UTC" }).format(Date.UTC(y, m - 1, d));
+  return new Intl.DateTimeFormat(lang, { weekday: width, timeZone: "UTC" }).format(Date.UTC(y, m - 1, d));
+}
+
+/** 2,450 in full, 12.5K once it gets long. */
+export function formatNumber(n: number, lang: string): string {
+  return new Intl.NumberFormat(lang, n >= 10_000 ? { notation: "compact", maximumFractionDigits: 1 } : undefined).format(n);
+}
+
+/** Lesson length: "24 sec" or "8 min". */
+export function formatDuration(seconds: number, t: (k: Key) => string): string {
+  return seconds < 60 ? fill(t("seconds_n"), { n: seconds }) : fill(t("minutes_n"), { n: Math.round(seconds / 60) });
+}
+
+/** "12 days" with the right plural in each language. */
+export function formatDays(n: number, lang: string): string {
+  return new Intl.NumberFormat(lang, { style: "unit", unit: "day", unitDisplay: "long" }).format(n);
 }
 
 export function fill(template: string, values: Record<string, string | number>): string {

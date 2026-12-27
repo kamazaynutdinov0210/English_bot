@@ -4,7 +4,8 @@ import { api } from "../../api/client";
 import { useLang } from "../../i18n/context";
 import { haptic } from "../../telegram/webapp";
 import { fill, type Achievements, type TodayData } from "../../lib/data";
-import { Icon, type IconName } from "./icons";
+import { Art, type ArtName } from "./art";
+import { Icon } from "./icons";
 
 type Kind = "info" | "xp" | "goal" | "badge" | "error";
 interface Toast { id: number; kind: Kind; text: string; }
@@ -13,7 +14,7 @@ interface Ctx { toast: (text: string, kind?: Kind) => void; checkRewards: () => 
 const RewardsContext = createContext<Ctx>({ toast: () => {}, checkRewards: async () => {} });
 export const useRewards = () => useContext(RewardsContext);
 
-const ICONS: Record<Kind, IconName> = { info: "check", xp: "bolt", goal: "target", badge: "trophy", error: "x" };
+const ICONS: Record<Exclude<Kind, "error">, ArtName> = { info: "good", xp: "coin", goal: "target", badge: "trophy" };
 
 interface Snapshot { date: string; xp: number; goalMet: boolean; earned: Set<string>; }
 
@@ -61,7 +62,7 @@ export function RewardsProvider({ children, onChange }: { children: ReactNode; o
     <RewardsContext.Provider value={value}>
       {children}
       <div className="m-toasts" role="status" aria-live="polite">
-        {toasts.map((x) => <div key={x.id} className={`m-toast m-toast--${x.kind}`}><Icon name={ICONS[x.kind]} />{x.text}</div>)}
+        {toasts.map((x) => <div key={x.id} className={`m-toast m-toast--${x.kind}`}>{x.kind === "error" ? <Icon name="x" /> : <Art name={ICONS[x.kind]} size={30} />}{x.text}</div>)}
       </div>
     </RewardsContext.Provider>
   );

@@ -1,0 +1,116 @@
+/* Artwork and its motion (components/ma/art.tsx). Only transform and opacity are animated, so phones stay smooth. */
+
+/* ---------- 3D icon sprite: 21 cells in one row ---------- */
+.m-art { display: inline-block; flex: none; width: 100%; height: 100%; background: url(../assets/art/icons.webp) 0 0 / 2100% 100% no-repeat; }
+.m-flame { display: inline-block; position: relative; flex: none; }
+.m-flame .m-art { position: absolute; inset: 0; transform-origin: 50% 92%; }
+.m-flame .m-art:first-child { animation: m-flicker 1.7s ease-in-out infinite; }
+.m-flame .m-art:last-child { animation: m-flicker-in 1.1s ease-in-out infinite; }
+@keyframes m-flicker { 0%, 100% { transform: none; } 25% { transform: scale(0.97, 1.05) skewX(2.5deg); } 55% { transform: scale(1.03, 0.97) skewX(-2deg); } 80% { transform: scale(0.98, 1.03) skewX(1deg); } }
+@keyframes m-flicker-in { 0%, 100% { transform: scale(0.96); } 40% { transform: scale(1.02, 1.12) skewX(-3deg); } 70% { transform: scale(1.04, 0.94) skewX(3deg); } }
+
+/* ---------- brand ---------- */
+.m-brand { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.m-brand svg { flex: none; filter: drop-shadow(0 4px 12px rgba(76, 107, 255, 0.55)); }
+.m-brand p { line-height: 1.2; min-width: 0; }
+.m-brand b { display: block; font-size: 17px; font-weight: 750; letter-spacing: -0.01em; }
+.m-brand b span { background: linear-gradient(90deg, #b9d8ff, #55b8ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.m-brand small { display: block; font-size: 12px; color: #9aa0e6; }
+.m-tassel { transform-origin: 5.5px 16px; animation: m-swing 3.4s ease-in-out infinite; }
+@keyframes m-swing { 0%, 100% { transform: rotate(-7deg); } 50% { transform: rotate(9deg); } }
+
+/* ---------- London ---------- */
+.m-scene, .m-sky, .m-london-clip { position: absolute; inset: 0; border-radius: inherit; }
+.m-scene { z-index: -1; }
+.m-sky {
+  overflow: hidden;
+  background:
+    linear-gradient(90deg, rgba(5, 8, 48, 0.92) 0%, rgba(5, 8, 48, 0.6) 34%, transparent 58%),
+    linear-gradient(0deg, rgba(3, 6, 32, 0.98) 0%, rgba(3, 6, 32, 0.8) 16%, transparent 34%),
+    radial-gradient(46% 74% at 80% 38%, rgba(74, 118, 255, 0.95), rgba(44, 76, 226, 0.5) 45%, transparent 100%),
+    radial-gradient(44% 34% at 66% 74%, rgba(255, 150, 190, 0.6), rgba(150, 96, 230, 0.32) 55%, transparent 100%),
+    linear-gradient(100deg, #0a0c4a 0%, #070c44 42%, #0b1a72 100%);
+}
+.m-sky::after { /* thin violet-to-blue frame */
+  content: ""; position: absolute; inset: 0; border-radius: inherit; padding: 1.3px;
+  background: linear-gradient(115deg, #7d62ff, #4a5fe0 35%, #5f86ff 65%, #7a5cff);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+}
+.m-sky > i { position: absolute; width: 2.5px; height: 2.5px; border-radius: 50%; background: #dfe8ff; box-shadow: 0 0 6px #9db8ff; animation: m-twinkle 3.6s ease-in-out infinite; }
+@keyframes m-twinkle { 0%, 100% { opacity: 0.15; transform: scale(0.7); } 50% { opacity: 0.95; transform: scale(1.15); } }
+.m-swirl { position: absolute; inset: 0; width: 100%; height: 100%; fill: none; stroke: rgba(126, 164, 255, 0.38); stroke-width: 2.4; stroke-linecap: round; }
+.m-swirl .is-lit { stroke: #cfe0ff; stroke-width: 3.6; stroke-dasharray: 0.16 1; animation: m-travel 5.5s linear infinite; }
+@keyframes m-travel { from { stroke-dashoffset: 0.18; } 45%, to { stroke-dashoffset: -1.02; } }
+
+.m-london-clip { clip-path: inset(-90px 0 0 0 round 0 0 22px 22px); }
+.m-london { position: absolute; aspect-ratio: 1400 / 800; animation: m-rise-in 0.9s var(--ease) both; }
+@keyframes m-rise-in { from { opacity: 0; transform: translateY(26px); } }
+/* fades into the sky on both sides and into the dark water below, so the card frame stays visible */
+.m-london > img { --fade: linear-gradient(90deg, transparent 2%, #000 44%, #000 93%, transparent 99.5%), linear-gradient(0deg, transparent 0.6%, rgba(0, 0, 0, 0.4) 7%, #000 23%); display: block; width: 100%; height: 100%; -webkit-mask-image: var(--fade); -webkit-mask-composite: source-in; mask-image: var(--fade); mask-composite: intersect; }
+.m-london > .m-water { position: absolute; inset: 0; clip-path: inset(84.5% 0 0 0); opacity: 0.6; animation: m-water 3.2s ease-in-out infinite alternate; }
+@keyframes m-water { from { transform: translateX(-0.35%) scaleY(1.004); } to { transform: translateX(0.35%); } }
+.m-lamp { position: absolute; width: 4.4%; aspect-ratio: 1; margin: -2.2% 0 0 -2.2%; border-radius: 50%; background: radial-gradient(circle, rgba(255, 224, 140, 0.75), rgba(255, 190, 90, 0.22) 38%, transparent 68%); animation: m-lamp 4.2s ease-in-out infinite; }
+@keyframes m-lamp { 0%, 100% { opacity: 0.45; } 50% { opacity: 1; } }
+.m-clock { position: absolute; transform: translate(-50%, -50%); overflow: visible; }
+.m-clock path { stroke: #14123c; stroke-linecap: round; fill: none; transform: rotate(var(--a)); animation: m-hand linear infinite; }
+@keyframes m-hand { from { transform: rotate(var(--a)); } to { transform: rotate(calc(var(--a) + 360deg)); } }
+.m-pole { position: absolute; left: 83.9%; top: 41.5%; width: 0.42%; height: 35.5%; border-radius: 9px; background: linear-gradient(90deg, #aab8f2, #4a58a8); }
+.m-flag { position: absolute; left: 84.2%; top: 42.5%; width: 14%; aspect-ratio: 162 / 116; overflow: hidden; }
+.m-flag i { display: block; width: 100%; height: 2000%; background: url(../assets/art/flag.webp) 0 0 / 100% 100%; animation: m-flag 1.5s steps(20) infinite; }
+@keyframes m-flag { to { transform: translateY(-100%); } }
+
+.m-skyline { --fade: linear-gradient(180deg, transparent, #000 16%, #000 80%, transparent), linear-gradient(90deg, var(--edge, #000), #000 12%, #000 88%, var(--edge, #000)); position: absolute; inset: 0; z-index: -2; overflow: hidden; background: linear-gradient(180deg, #061a52 0%, #131d86 38%, #3c2ba6 66%, #0b0d46 90%); -webkit-mask-image: var(--fade); -webkit-mask-composite: source-in; mask-image: var(--fade); mask-composite: intersect; }
+.m-skyline img { position: absolute; bottom: -4%; right: var(--tower, 18px); height: 96%; aspect-ratio: 1400 / 800; transform: translateX(22.5%); opacity: 0.62; filter: grayscale(1) sepia(1) hue-rotate(195deg) saturate(3.2) brightness(0.42); }
+.m-skyline img:first-child { right: auto; left: var(--tower, 18px); transform: translateX(-22.5%) scaleX(-1); }
+
+/* ---------- robot ---------- */
+.m-robot { display: block; position: relative; width: var(--robot, 190px); aspect-ratio: 640 / 760; flex: none; }
+.m-robot::before { content: ""; position: absolute; inset: 12% -14% 0; border-radius: 50%; background: radial-gradient(closest-side, rgba(58, 92, 255, 0.55), transparent); animation: m-glow 4.5s ease-in-out infinite; }
+@keyframes m-glow { 50% { opacity: 0.55; transform: scale(0.94); } }
+.m-robot-float, .m-robot-head { position: absolute; inset: 0; display: block; }
+.m-robot-float { animation: m-float 4.4s ease-in-out infinite; }
+@keyframes m-float { 0%, 100% { transform: translateY(-2%); } 50% { transform: translateY(2%); } }
+.m-robot img, .m-robot svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.m-robot svg { filter: drop-shadow(0 0 5px rgba(56, 220, 255, 0.75)); }
+.m-robot-arm { transform-origin: 33.65% 61%; animation: m-wave 6.5s ease-in-out 0.5s infinite; }
+@keyframes m-wave { 0%, 34%, 100% { transform: none; } 5%, 17%, 29% { transform: rotate(-15deg); } 11%, 23% { transform: rotate(9deg); } }
+.m-robot-head { transform-origin: 53.5% 52.5%; animation: m-tilt 6.5s ease-in-out 0.5s infinite; }
+@keyframes m-tilt { 0%, 40%, 100% { transform: none; } 12%, 28% { transform: rotate(3.5deg); } 62%, 78% { transform: rotate(-2.5deg); } }
+.m-robot-eye { transform-box: fill-box; transform-origin: center; animation: m-blink 4.6s infinite; }
+@keyframes m-blink { 0%, 93%, 100% { transform: none; } 96% { transform: scaleY(0.08); } }
+.m-robosays { display: flex; align-items: center; min-width: 0; }
+.m-bubble {
+  position: relative; min-width: 0; padding: 13px 17px; border-radius: 18px; border: 1.5px solid #3f7df0; font-size: 14.5px; font-weight: 600; line-height: 1.4;
+  background: rgba(5, 11, 44, 0.92); box-shadow: 0 0 26px -8px rgba(63, 125, 240, 0.8); animation: m-pop-in 0.45s var(--spring) both; transform-origin: 20% 100%;
+}
+.m-bubble::after { content: ""; position: absolute; width: 13px; height: 13px; background: #050b2c; border: solid #3f7df0; border-width: 0 1.5px 1.5px 0; border-bottom-right-radius: 3px; }
+@keyframes m-pop-in { from { opacity: 0; transform: scale(0.7); } }
+
+/* ---------- trophy ---------- */
+.m-trophy { display: block; position: relative; width: var(--trophy, 118px); aspect-ratio: 360 / 390; flex: none; animation: m-float 5s ease-in-out infinite; }
+.m-trophy::before { content: ""; position: absolute; inset: -12%; border-radius: 50%; background: radial-gradient(closest-side, rgba(255, 170, 60, 0.42), rgba(150, 80, 255, 0.24) 60%, transparent); animation: m-glow 3.6s ease-in-out infinite; }
+.m-trophy img { position: relative; display: block; width: 100%; }
+.m-trophy b { position: absolute; inset: 0; overflow: hidden; -webkit-mask-size: 100% 100%; mask-size: 100% 100%; }
+.m-trophy b::after { content: ""; position: absolute; inset: 0; background: linear-gradient(105deg, transparent 38%, rgba(255, 255, 255, 0.75) 50%, transparent 62%); transform: translateX(-110%); animation: m-shine 5s ease-in-out 1s infinite; }
+@keyframes m-shine { 0%, 55% { transform: translateX(-110%); } 85%, 100% { transform: translateX(110%); } }
+.m-trophy > i { position: absolute; left: 50%; top: 40%; width: 3px; height: 11px; margin-left: -1.5px; border-radius: 3px; background: #ffb84d; animation: m-spark 2.8s ease-out infinite; opacity: 0; }
+.m-trophy > i:nth-child(1) { --t: -62deg; } .m-trophy > i:nth-child(2) { --t: 58deg; animation-delay: 0.4s; background: #ff9d5c; } .m-trophy > i:nth-child(3) { --t: -100deg; animation-delay: 0.9s; background: #c08bff; }
+.m-trophy > i:nth-child(4) { --t: 98deg; animation-delay: 1.3s; } .m-trophy > i:nth-child(5) { --t: -28deg; animation-delay: 1.7s; background: #ffd98a; } .m-trophy > i:nth-child(6) { --t: 26deg; animation-delay: 2.1s; background: #c08bff; }
+@keyframes m-spark { 0% { opacity: 0; transform: rotate(var(--t)) translateY(-34px) scaleY(0.3); } 25% { opacity: 1; } 60%, 100% { opacity: 0; transform: rotate(var(--t)) translateY(-70px) scaleY(1); } }
+
+/* ---------- open book with a ribbon of light ---------- */
+.m-book { display: block; position: relative; width: 168px; aspect-ratio: 440 / 330; }
+.m-book::before { content: ""; position: absolute; inset: -30% -22% -26%; border-radius: 50%; background: radial-gradient(closest-side, rgba(96, 62, 255, 0.72), rgba(60, 54, 220, 0.3) 55%, transparent); animation: m-glow 4s ease-in-out infinite; }
+.m-book img { position: relative; display: block; width: 100%; animation: m-float 4.8s ease-in-out infinite; }
+.m-book svg { position: absolute; left: 24%; bottom: 46%; width: 70%; overflow: visible; }
+.m-ribbon { transform-origin: 96px 132px; animation: m-ribbon 5s ease-in-out infinite; filter: drop-shadow(0 0 8px rgba(110, 120, 255, 0.8)); }
+@keyframes m-ribbon { 0%, 100% { transform: none; opacity: 0.9; } 50% { transform: scale(0.93, 1.07) skewX(-7deg); opacity: 0.6; } }
+.m-book > i { position: absolute; bottom: 45%; left: calc(30% + var(--x, 0%)); width: 4px; height: 4px; border-radius: 50%; background: #9fb4ff; box-shadow: 0 0 7px #7d8bff; opacity: 0; animation: m-ember 3.4s ease-out infinite; }
+.m-book > i:nth-of-type(2) { --x: 14%; animation-delay: 0.7s; } .m-book > i:nth-of-type(3) { --x: 32%; animation-delay: 1.4s; } .m-book > i:nth-of-type(4) { --x: 44%; animation-delay: 2.1s; } .m-book > i:nth-of-type(5) { --x: 6%; animation-delay: 2.7s; }
+@keyframes m-ember { 0% { opacity: 0; transform: none; } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(10px, -74px) scale(0.4); } }
+
+/* ---------- hexagon badge ---------- */
+.m-hex { position: relative; display: grid; place-items: center; width: 62px; aspect-ratio: 100 / 112; flex: none; }
+.m-hex svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.m-hex path { fill: color-mix(in srgb, var(--hue) 20%, #060b2c); stroke: var(--hue); stroke-width: 4; }
+.m-hex > .m-art, .m-hex > .m-flame, .m-hex > em { position: relative; }

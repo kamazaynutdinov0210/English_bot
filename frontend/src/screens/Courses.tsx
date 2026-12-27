@@ -3,7 +3,7 @@ import { useState } from "react";
 import { useLang } from "../i18n/context";
 import { useAsync } from "../components/ui";
 import { EmptyState, Level, LevelFilter, Load, PageHead, Row } from "../components/ma/ui";
-import { fill, loadCourses } from "../lib/data";
+import { formatDuration, loadCourses } from "../lib/data";
 import type { Nav } from "../App";
 
 export function Courses({ nav }: { nav: Nav }) {
@@ -30,7 +30,7 @@ export function Courses({ nav }: { nav: Nav }) {
                   {c.lessons.map((l) => (
                     <Row key={l.id} icon="play" color="var(--c-listening)" title={l.title} done={l.completed}
                       meta={<>
-                        {l.duration_seconds ? <span>{l.duration_seconds < 60 ? fill(t("seconds_n"), { n: l.duration_seconds }) : fill(t("minutes_n"), { n: Math.round(l.duration_seconds / 60) })}</span> : null}
+                        {l.duration_seconds ? <span>{formatDuration(l.duration_seconds, t)}</span> : null}
                         {l.quiz_passed && <span className="m-ok">{t("quiz_passed")}</span>}
                       </>}
                       onClick={() => nav.go({ name: "lesson", id: l.id })} />
