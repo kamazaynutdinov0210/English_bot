@@ -3,7 +3,7 @@ import { useState } from "react";
 import { api } from "../../api/client";
 import { useLang } from "../../i18n/context";
 import { haptic } from "../../telegram/webapp";
-import { formatDate, playAudio, resolveMedia, type VocabCard, type VocabItem } from "../../lib/data";
+import { formatDate, playAudio, resolveMedia, wordPhoto, type VocabCard, type VocabItem } from "../../lib/data";
 import { Icon } from "./icons";
 import { useRewards } from "./rewards";
 import { Level, Sheet } from "./ui";
@@ -15,6 +15,7 @@ export function WordSheet({ item, card, onClose, onAdded, onAsk }: {
   const { toast } = useRewards();
   const [added, setAdded] = useState(false);
   const [busy, setBusy] = useState(false);
+  const photo = wordPhoto(item);
 
   async function add() {
     setBusy(true);
@@ -29,7 +30,7 @@ export function WordSheet({ item, card, onClose, onAdded, onAsk }: {
     <Sheet title={t("word_details")} onClose={onClose}>
       <div className="m-stack">
         <div className="m-row-flex">
-          {item.image_url ? <img src={resolveMedia(item.image_url)} alt={item.image_alt ?? item.english} width={64} height={64} style={{ borderRadius: 12 }} /> : item.emoji ? <span style={{ fontSize: 40 }} aria-hidden>{item.emoji}</span> : null}
+          {photo ? <img className="m-wordpic" src={resolveMedia(photo)} alt={item.image_alt ?? item.english} /> : item.emoji ? <span className="m-wordpic" aria-hidden>{item.emoji}</span> : null}
           <div className="m-grow">
             <p className="m-headword">{item.english}</p>
             <div className="m-row-flex m-wrap" style={{ gap: 8 }}>

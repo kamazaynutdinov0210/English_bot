@@ -7,7 +7,7 @@ import { Art, Skyline, Trophy, type ArtName } from "../components/ma/art";
 import { Icon } from "../components/ma/icons";
 import { useRewards } from "../components/ma/rewards";
 import { CountUp, EmptyState, ErrorBox, hue, PageHead, Sheet, Skeleton } from "../components/ma/ui";
-import { fill, newKey, playAudio, resolveMedia, type TodayData, type VocabCard } from "../lib/data";
+import { fill, newKey, playAudio, resolveMedia, wordPhoto, type TodayData, type VocabCard } from "../lib/data";
 import type { Nav } from "../App";
 
 type Mode = "learn" | "recall" | "recognition" | "audio" | "context";
@@ -134,8 +134,7 @@ export function Review({ nav }: { nav: Nav }) {
   }
 
   const prompt = card.translation ?? card.definition ?? "";
-  // the pictures that ship with the app are only the emoji with the word written under it, which the card already shows
-  const photo = card.image_url?.startsWith("/seed-assets/") && card.emoji ? null : card.image_url;
+  const photo = wordPhoto(card);
   const audioButton = card.audio_url ? (
     <button type="button" className="m-say" onClick={(e) => { e.stopPropagation(); playAudio(card.audio_url!); }} aria-label={t("play_audio")}><Icon name="volume" size={20} /></button>
   ) : null;

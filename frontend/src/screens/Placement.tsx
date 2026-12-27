@@ -61,7 +61,7 @@ export function Placement({ onDone, onSkip }: { onDone: () => Promise<void>; onS
       <Bar value={idx} max={items.length} label={t("start_placement")} />
       <p className="m-row-flex m-between m-small"><span className="m-sub">{skill(item.skill)}</span><span className="m-num">{fill(t("n_of_m"), { n: idx + 1, m: items.length })}</span></p>
 
-      <div key={item.id} className="m-panel m-stack m-card-enter">
+      <div key={item.id} className="m-panel m-stack m-card-next">
         {item.skill === "listening" && typeof item.content.audio_url === "string" && <AudioPlayer src={resolveMedia(item.content.audio_url)} label={t("listen")} />}
         {typeof item.content.text === "string" && <p className="m-prose" lang="en">{item.content.text}</p>}
         {item.item_type === "writing" ? (

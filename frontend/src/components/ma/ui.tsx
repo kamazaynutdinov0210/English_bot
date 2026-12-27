@@ -1,5 +1,5 @@
 /* Midnight Academy building blocks for the student app. The Admin CMS keeps using ../ui. */
-import { useEffect, useId, useRef, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useId, useRef, useState, type CSSProperties, type InputHTMLAttributes, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { useLang } from "../../i18n/context";
 import { formatNumber } from "../../lib/data";
@@ -176,6 +176,11 @@ export function BarChart({ points, color, label, max }: { points: BarPoint[]; co
       </div>
     </figure>
   );
+}
+
+/** A slider whose track is coloured up to the handle. */
+export function Range({ min, max, value, onChange, ...rest }: { min: number; max: number; value: number; onChange: (v: number) => void } & Omit<InputHTMLAttributes<HTMLInputElement>, "onChange">) {
+  return <input {...rest} type="range" className="m-range" min={min} max={max} value={value} style={{ "--fill": (value - min) / (max - min) } as CSSProperties} onChange={(e) => onChange(Number(e.target.value))} />;
 }
 
 export function Segmented<T extends string>({ value, options, onChange, label }: { value: T; options: { value: T; label: string }[]; onChange: (v: T) => void; label: string }) {

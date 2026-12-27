@@ -3,7 +3,8 @@ import { api } from "../api/client";
 import { useLang } from "../i18n/context";
 import type { Lang } from "../i18n";
 import { haptic } from "../telegram/webapp";
-import { CEFR, LevelPath, Segmented } from "../components/ma/ui";
+import { Robot } from "../components/ma/art";
+import { CEFR, LevelPath, Range, Segmented } from "../components/ma/ui";
 import type { Me } from "../App";
 import { GOALS } from "./Profile";
 
@@ -41,7 +42,8 @@ export function Onboarding({ me, onDone, onLangChange }: { me: Me; onDone: () =>
 
   return (
     <div className="m-stack m-stack--loose m-screen">
-      <section className="m-hero">
+      <section className="m-hero m-welcome">
+        <Robot />
         <h1 className="m-title">{t("onboarding_title")}</h1>
         <p className="m-sub">{t("onboarding_intro")}</p>
         <LevelPath target={target} />
@@ -64,7 +66,7 @@ export function Onboarding({ me, onDone, onLangChange }: { me: Me; onDone: () =>
         </div>
         <div className="m-field">
           <label htmlFor="words">{t("daily_words")}: <strong className="m-num">{dailyWords}</strong></label>
-          <input id="words" type="range" className="m-range" min={0} max={50} step={1} value={dailyWords} onChange={(e) => setDailyWords(Number(e.target.value))} />
+          <Range id="words" min={0} max={50} value={dailyWords} onChange={setDailyWords} />
         </div>
       </div>
 

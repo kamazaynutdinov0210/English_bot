@@ -2,6 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useLang } from "../../i18n/context";
 import { Icon } from "./icons";
+import { Range } from "./ui";
 
 const SPEEDS = [1, 0.75, 1.25];
 const clock = (s: number) => (Number.isFinite(s) ? `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}` : "–:––");
@@ -36,8 +37,8 @@ export function AudioPlayer({ src, label }: { src: string; label: string }) {
         <Icon name={playing ? "pause" : "play"} />
       </button>
       <div className="m-grow">
-        <input type="range" aria-label={t("seek")} min={0} max={known ? duration : 1} step={0.1} value={known ? Math.min(time, duration) : 0} disabled={!known}
-          onChange={(e) => { const v = Number(e.target.value); setTime(v); if (audio.current) audio.current.currentTime = v; }} />
+        <Range aria-label={t("seek")} min={0} max={known ? duration : 1} step={0.1} value={known ? Math.min(time, duration) : 0} disabled={!known}
+          onChange={(v) => { setTime(v); if (audio.current) audio.current.currentTime = v; }} />
         <div className="m-row-flex m-between m-muted m-num">
           <span>{clock(time)}</span>
           <span>{failed ? t("no_audio") : clock(duration)}</span>

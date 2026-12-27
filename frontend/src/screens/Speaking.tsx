@@ -203,7 +203,7 @@ function Evaluation({ ev }: { ev: SpeakingEval }) {
     <div className="m-stack">
       <p className="m-note">{ev.provider === "llm" ? t("speaking_provider_llm") : t("speaking_provider_offline")}. {t("official_note")}</p>
       <section className="m-panel m-stack m-stack--tight">
-        <p className="m-row-flex" style={{ gap: 6, alignItems: "baseline" }}><span className="m-score m-num">{ev.overall_score}</span><span className="m-sub">/ {ev.scale_max} ({t("teaching_scale")})</span></p>
+        <p className="m-row-flex" style={{ gap: 6, alignItems: "baseline" }}><span className="m-score">{ev.overall_score}</span><span className="m-sub">/ {ev.scale_max} ({t("teaching_scale")})</span></p>
         <div>
           {DIMS.map((d) => (
             <Criterion key={d} label={t(`speaking_dimension_${d}` as Key)} value={ev.criteria?.scores?.[d]} max={ev.scale_max}

@@ -6,6 +6,7 @@ import { api, ApiError } from "../api/client";
 import { useLang } from "../i18n/context";
 import type { Key } from "../i18n";
 import { useAsync } from "../components/ui";
+import { RobotSays } from "../components/ma/art";
 import { Icon } from "../components/ma/icons";
 import { useRewards } from "../components/ma/rewards";
 import { ErrorBox, PageHead, Skeleton } from "../components/ma/ui";
@@ -117,6 +118,7 @@ export function Assistant({ context, nav }: { context?: AssistantContext; nav: N
             <button className="m-btn m-btn--sm" onClick={() => ask(messages)}><Icon name="replay" size={16} />{t("retry")}</button>
           </div>
         )}
+        {available && !busy && messages.length === 0 && <RobotSays>{t("assistant_tagline")}</RobotSays>}
         {available && !busy && messages.length === 0 && (
           <div className="m-chips" style={{ flexWrap: "wrap" }}>
             {SUGGESTIONS[ctx?.kind ?? "general"].map((k) => {

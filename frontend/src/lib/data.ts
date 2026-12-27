@@ -108,10 +108,15 @@ export function newKey(prefix: string): string {
   return `${prefix}-${rand}`;
 }
 
+/* Chromium (Telegram on Android) has no Uzbek day or month names: it would print "M12 27". */
+const UZ_MONTHS = ["yan", "fev", "mar", "apr", "may", "iyn", "iyl", "avg", "sen", "okt", "noy", "dek"];
+const UZ_DAYS = ["Yak", "Dush", "Sesh", "Chor", "Pay", "Jum", "Shan"];
+
 export function formatDate(iso: string | null | undefined, lang: string): string {
   if (!iso) return "—";
   const [y, m, d] = iso.slice(0, 10).split("-").map(Number);
   if (!y) return iso;
+  if (lang === "uz") return `${d}-${UZ_MONTHS[m - 1]}`;
   return new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", timeZone: "UTC" }).format(Date.UTC(y, m - 1, d));
 }
 
@@ -124,13 +129,18 @@ export function lastDays(today: string, n: number): string[] {
 
 export function weekday(day: string, lang: string, width: "narrow" | "short" = "narrow"): string {
   const [y, m, d] = day.split("-").map(Number);
-  return new Intl.DateTimeFormat(lang, { weekday: width, timeZone: "UTC" }).format(Date.UTC(y, m - 1, d));
+  const date = new Date(Date.UTC(y, m - 1, d));
+  if (lang === "uz") return UZ_DAYS[date.getUTCDay()].slice(0, width === "narrow" ? 1 : undefined);
+  return new Intl.DateTimeFormat(lang, { weekday: width, timeZone: "UTC" }).format(date);
 }
 
 /** 2,450 in full, 12.5K once it gets long. */
 export function formatNumber(n: number, lang: string): string {
   return new Intl.NumberFormat(lang, n >= 10_000 ? { notation: "compact", maximumFractionDigits: 1 } : undefined).format(n);
 }
+
+/** A real picture of a word. The ones that ship with the app are just its emoji with the word written underneath: there the emoji itself is shown. */
+export const wordPhoto = (w: VocabItem) => (w.image_url?.startsWith("/seed-assets/") && w.emoji ? null : w.image_url);
 
 /** Lesson length: "24 sec" or "8 min". */
 export function formatDuration(seconds: number, t: (k: Key) => string): string {
@@ -139,7 +149,7 @@ export function formatDuration(seconds: number, t: (k: Key) => string): string {
 
 /** "12 days" with the right plural in each language. */
 export function formatDays(n: number, lang: string): string {
-  return new Intl.NumberFormat(lang, { style: "unit", unit: "day", unitDisplay: "long" }).format(n);
+  return lang === "uz" ? `${n} kun` : new Intl.NumberFormat(lang, { style: "unit", unit: "day", unitDisplay: "long" }).format(n);
 }
 
 export function fill(template: string, values: Record<string, string | number>): string {

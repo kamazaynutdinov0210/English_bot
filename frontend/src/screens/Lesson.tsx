@@ -4,10 +4,11 @@ import { useLang } from "../i18n/context";
 import { haptic } from "../telegram/webapp";
 import { useAsync } from "../components/ui";
 import { VideoPlayer, type VideoSource } from "../components/VideoPlayer";
+import { Art } from "../components/ma/art";
 import { Icon } from "../components/ma/icons";
 import { QuestionBlock, type Question, type Result } from "../components/ma/questions";
 import { useRewards } from "../components/ma/rewards";
-import { Level, Load, PageHead, Section } from "../components/ma/ui";
+import { CountUp, Level, Load, PageHead, Row, Section } from "../components/ma/ui";
 import { fill, newKey } from "../lib/data";
 import type { Nav } from "../App";
 
@@ -54,7 +55,7 @@ export function Lesson({ id, nav }: { id: number; nav: Nav }) {
           <PageHead title={l.title} onBack={nav.back} />
           <div className="m-row-flex m-wrap"><Level level={l.cefr_level} />{l.topic && <span className="m-muted">{l.topic}</span>}{l.completed && <span className="m-ok m-small">{t("lesson_completed")}</span>}</div>
           {l.learning_objective && (
-            <p className="m-row-flex"><Icon name="target" className="m-warn" /><span className="m-sub">{l.learning_objective}</span></p>
+            <p className="m-row-flex"><Art name="target" size={26} /><span className="m-sub">{l.learning_objective}</span></p>
           )}
 
           <VideoPlayer source={l.video} startAt={l.video_progress?.last_position_sec ?? 0} onProgress={reportProgress} fallbackLabel={t("open_video_fallback")} seekRef={seekRef} />
@@ -77,9 +78,7 @@ export function Lesson({ id, nav }: { id: number; nav: Nav }) {
           <Quiz key={l.id} lessonId={l.id} questions={l.questions} onSeek={l.video.provider === "none" ? undefined : (s) => seekRef.current?.(s)} />
 
           <ul className="m-rows">
-            <li><button className="m-row" onClick={() => nav.go({ name: "assistant", context: { kind: "lesson", title: l.title, text: l.transcript ?? "" } })}>
-              <Icon name="spark" className="m-warn" /><span className="m-row-text">{t("ask_about_lesson")}</span><Icon name="next" size={18} className="m-chev" />
-            </button></li>
+            <Row icon="spark" color="var(--purple)" title={t("ask_about_lesson")} onClick={() => nav.go({ name: "assistant", context: { kind: "lesson", title: l.title, text: l.transcript ?? "" } })} />
           </ul>
         </>
       )}</Load>
@@ -158,7 +157,7 @@ function Quiz({ lessonId, questions, onSeek }: { lessonId: number; questions: Le
       </div>
       {!result ? <button className="m-btn m-btn--primary m-btn--block" disabled={busy || answered === 0} onClick={submit}>{t("submit")}</button> : (
         <div className="m-panel m-stack m-stack--tight" role="status">
-          <p className="m-row-flex m-between"><span className="m-h2">{t("quiz_result")}</span><span className="m-score m-num">{result.percent}%</span></p>
+          <p className="m-row-flex m-between"><span className="m-h2">{t("quiz_result")}</span><span className="m-score"><CountUp value={result.percent} />%</span></p>
           {result.lesson_completed && <p className="m-ok">{t("lesson_completed")}</p>}
           <button className="m-btn" onClick={retry}>{t("try_again")}</button>
         </div>

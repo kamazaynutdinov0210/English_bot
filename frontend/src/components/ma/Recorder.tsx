@@ -54,7 +54,7 @@ export function Recorder({ hintSeconds, onRecorded, onError }: { hintSeconds: nu
         g.clearRect(0, 0, w, h);
         const bars = Math.floor(w / 6);
         while (levels.length > bars) levels.shift();
-        g.fillStyle = "#45d8ff";
+        g.fillStyle = "#2fd3f5";
         levels.forEach((v, i) => {
           const bh = Math.max(3, v * h);
           g.fillRect((bars - levels.length + i) * 6, (h - bh) / 2, 3, bh);

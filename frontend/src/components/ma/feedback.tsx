@@ -57,7 +57,7 @@ export function WritingFeedback({ sub, previous }: { sub: Submission; previous?:
 
       <Block title={t("fb_overall")}>
         <p className="m-row-flex" style={{ gap: 6, alignItems: "baseline" }}>
-          <span className="m-score m-num">{ev.overall_score}</span><span className="m-sub">/ {ev.scale_max} ({t("teaching_scale")})</span>
+          <span className="m-score">{ev.overall_score}</span><span className="m-sub">/ {ev.scale_max} ({t("teaching_scale")})</span>
         </p>
         {previous && <p className="m-sub">{t("previous_score")}: <strong className="m-num">{previous.overall_score}/{previous.scale_max}</strong></p>}
         {ev.explanation && <p className="m-sub">{ev.explanation}</p>}

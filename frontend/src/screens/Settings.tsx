@@ -5,7 +5,8 @@ import type { Lang } from "../i18n";
 import { haptic } from "../telegram/webapp";
 import { Icon } from "../components/ma/icons";
 import { useRewards } from "../components/ma/rewards";
-import { CEFR, PageHead, Section, Sheet, Skeleton } from "../components/ma/ui";
+import { CEFR, PageHead, Range, Section, Sheet, Skeleton } from "../components/ma/ui";
+import { weekday } from "../lib/data";
 import type { Me, Nav } from "../App";
 import { GOALS } from "./Profile";
 
@@ -13,10 +14,8 @@ interface ReminderPref { enabled: boolean; timezone: string; reminder_time_local
 
 const TOGGLES = ["daily_reminder", "review_due", "goal_reminder", "inactivity", "lesson_incomplete", "new_content", "milestone"] as const;
 
-// backend weekdays: 0 = Monday
-function dayName(i: number, lang: string) {
-  return new Intl.DateTimeFormat(lang, { weekday: "short", timeZone: "UTC" }).format(Date.UTC(2024, 0, 1 + i));
-}
+// backend weekdays: 0 = Monday, which is what 1 January 2024 was
+const dayName = (i: number, lang: string) => weekday(`2024-01-0${i + 1}`, lang, "short");
 
 export function Settings({ me, nav, onChange, onLangChange }: { me: Me; nav: Nav; onChange: () => Promise<Me>; onLangChange: (l: Lang) => void }) {
   const { t, lang, setLang } = useLang();
@@ -79,11 +78,11 @@ export function Settings({ me, nav, onChange, onLangChange }: { me: Me; nav: Nav
           </div>
           <div className="m-field">
             <label htmlFor="dw">{t("daily_new_words_goal")}: <strong className="m-num">{form.daily_new_words_goal}</strong></label>
-            <input id="dw" type="range" className="m-range" min={0} max={50} value={form.daily_new_words_goal} onChange={(e) => set("daily_new_words_goal", Number(e.target.value))} />
+            <Range id="dw" min={0} max={50} value={form.daily_new_words_goal} onChange={(v) => set("daily_new_words_goal", v)} />
           </div>
           <div className="m-field">
             <label htmlFor="dg">{t("daily_activity_goal")}: <strong className="m-num">{form.daily_goal_target}</strong></label>
-            <input id="dg" type="range" className="m-range" min={1} max={50} value={form.daily_goal_target} onChange={(e) => set("daily_goal_target", Number(e.target.value))} />
+            <Range id="dg" min={1} max={50} value={form.daily_goal_target} onChange={(v) => set("daily_goal_target", v)} />
           </div>
           <Toggle label={t("pause_new_words")} v={form.pause_new_words} set={(v) => set("pause_new_words", v)} />
           <div className="m-field">
@@ -133,7 +132,7 @@ export function Settings({ me, nav, onChange, onLangChange }: { me: Me; nav: Nav
             </div>
             <div className="m-field">
               <label htmlFor="mpd">{t("max_per_day")}: <strong className="m-num">{pref.max_per_day}</strong></label>
-              <input id="mpd" type="range" className="m-range" min={0} max={5} value={pref.max_per_day} onChange={(e) => setPref({ ...pref, max_per_day: Number(e.target.value) })} />
+              <Range id="mpd" min={0} max={5} value={pref.max_per_day} onChange={(v) => setPref({ ...pref, max_per_day: v })} />
             </div>
             <div>{TOGGLES.map((k) => <Toggle key={k} label={t(`notif_${k}`)} v={pref[k]} set={(v) => setPref({ ...pref, [k]: v })} />)}</div>
             <button className="m-btn m-btn--primary" disabled={busy} onClick={saveReminders}>{t("save")}</button>
