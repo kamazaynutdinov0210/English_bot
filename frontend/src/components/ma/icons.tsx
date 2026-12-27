@@ -1,12 +1,14 @@
 import type { ReactNode } from "react";
 
-/* One hand-drawn-grid line icon set (24px, currentColor). No icon dependency. */
+/* One 24px icon set in currentColor: solid glyphs for navigation, lines for controls. No icon dependency. */
+const solid = { fill: "currentColor", stroke: "none" } as const;
 const PATHS = {
-  home: <><path d="M4 11.5 12 4l8 7.5" /><path d="M6 10v10h12V10" /><path d="M10 20v-5h4v5" /></>,
-  learn: <><path d="M12 6.5C10 5 7.500 4.5 4 5v13c3.500-.5 6 0 8 1.500 2-1.500 4.500-2 8-1.500V5c-3.500-.5-6 0-8 1.500Z" /><path d="M12 6.5v13" /></>,
+  home: <path {...solid} d="M11 3.4a1.6 1.6 0 0 1 2 0l8 6.5a1 1 0 0 1-.6 1.8H19V19a1.7 1.7 0 0 1-1.7 1.7h-2.6V16a2.7 2.7 0 0 0-5.4 0v4.7H6.7A1.7 1.7 0 0 1 5 19v-7.3H3.6A1 1 0 0 1 3 9.9Z" />,
+  learn: <path {...solid} fillRule="evenodd" d="M6.5 3h11A3.5 3.5 0 0 1 21 6.5v11a3.5 3.5 0 0 1-3.5 3.5h-11A3.5 3.5 0 0 1 3 17.5v-11A3.5 3.5 0 0 1 6.5 3Zm4.7 5.7C9.9 7.9 8.5 7.7 6.8 7.8v7.7c1.7-.1 3.1.1 4.4.9Zm1.6 0v7.7c1.3-.8 2.7-1 4.4-.9V7.8c-1.7-.1-3.1.1-4.4.9Z" />,
   cards: <><rect x="7" y="7" width="13" height="13" rx="2.500" /><path d="M4 16V6a2 2 0 0 1 2-2h10" /></>,
-  chart: <><path d="M4 20h16" /><path d="M7 16v-4" /><path d="M12 16V7" /><path d="M17 16v-6" /></>,
-  user: <><circle cx="12" cy="8.500" r="3.500" /><path d="M5 20c.8-3.600 3.500-5.500 7-5.500s6.200 1.900 7 5.500" /></>,
+  words: <path {...solid} fillRule="evenodd" d="M6.5 3h11A3.5 3.5 0 0 1 21 6.5V14a3.5 3.5 0 0 1-3.5 3.5h-2.2l-2.4 2.9a1.2 1.2 0 0 1-1.8 0l-2.4-2.9H6.5A3.5 3.5 0 0 1 3 14V6.5A3.5 3.5 0 0 1 6.5 3Zm5.5 3.7-3.3 7.6h1.9l.6-1.5h1.7l.6 1.5h1.8L12 6.7Zm0 3 .5 1.5h-1Z" />,
+  chart: <><rect {...solid} x="3.5" y="12" width="4.4" height="8.5" rx="1.5" /><rect {...solid} x="9.8" y="4" width="4.4" height="16.5" rx="1.5" /><rect {...solid} x="16.1" y="8.5" width="4.4" height="12" rx="1.5" /></>,
+  user: <path {...solid} fillRule="evenodd" d="M12 2.5a9.5 9.5 0 1 1 0 19 9.5 9.5 0 0 1 0-19Zm0 4a3.4 3.4 0 1 0 0 6.8 3.4 3.4 0 0 0 0-6.8Zm0 8.3c-2.9 0-5 1.3-5.9 3.2a8.4 8.4 0 0 0 11.8 0c-.9-1.9-3-3.2-5.9-3.2Z" />,
   grammar: <><path d="M8 4c-2 0-2.500 1.500-2.500 3s.3 3.500-1.500 5c1.800 1.500 1.500 3.500 1.500 5S6 20 8 20" /><path d="M16 4c2 0 2.500 1.500 2.500 3s-.3 3.500 1.500 5c-1.800 1.500-1.500 3.500-1.500 5s-.5 3-2.500 3" /><path d="M9.500 12h5" /></>,
   reading: <><path d="M6 3.500h11a1 1 0 0 1 1 1V20H8a2 2 0 0 1-2-2V3.500Z" /><path d="M6 17.500a2 2 0 0 1 2-2h10" /><path d="M9.500 7.500h5" /><path d="M9.500 11h5" /></>,
   listening: <><path d="M4 14v-2a8 8 0 0 1 16 0v2" /><rect x="3.500" y="13.500" width="4" height="6.500" rx="2" /><rect x="16.500" y="13.500" width="4" height="6.500" rx="2" /></>,
@@ -27,9 +29,11 @@ const PATHS = {
   replay: <><path d="M5 12a7 7 0 1 0 2.200-5.100" /><path d="M5 4v4h4" /></>,
   copy: <><rect x="9" y="9" width="11" height="11" rx="2.500" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></>,
   send: <><path d="M4 12 20 4l-4 16-4.500-6.500L4 12Z" /><path d="M11.500 13.500 20 4" /></>,
+  help: <><circle cx="12" cy="12" r="8.5" /><path d="M9.6 9.5a2.5 2.5 0 1 1 3.6 2.3c-.8.4-1.2.9-1.2 1.7" /><path d="M12 16.6v.1" strokeWidth="2.4" /></>,
+  arrow: <><path d="M4.5 12h15" /><path d="m13.5 6 6 6-6 6" /></>,
   search: <><circle cx="11" cy="11" r="6.500" /><path d="m16 16 4.500 4.500" /></>,
   plus: <><path d="M12 5v14" /><path d="M5 12h14" /></>,
-  settings: <><circle cx="12" cy="12" r="3" /><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.600 5.600l2.100 2.100M16.300 16.300l2.100 2.100M18.400 5.600l-2.100 2.100M7.700 16.300l-2.100 2.100" /></>,
+  settings: <><path d="M10.3 3.5h3.4l.6 2.5 1.7 1 2.5-.7 1.7 2.9-1.8 1.8v2l1.8 1.8-1.7 2.9-2.5-.7-1.7 1-.6 2.5h-3.4L9.7 18 8 17l-2.5.7-1.7-2.9L5.6 13v-2L3.8 9.2l1.7-2.9L8 7l1.7-1Z" /><circle cx="12" cy="12" r="2.8" /></>,
   trophy: <><path d="M8 4h8v5a4 4 0 0 1-8 0V4Z" /><path d="M8 6H5c0 3 1.500 4.500 3.500 4.500M16 6h3c0 3-1.500 4.500-3.500 4.500" /><path d="M12 13v4M8.500 20h7M10 17h4" /></>,
   target: <><circle cx="12" cy="12" r="8" /><circle cx="12" cy="12" r="4" /><circle cx="12" cy="12" r="0.8" fill="currentColor" /></>,
   clock: <><circle cx="12" cy="12" r="8" /><path d="M12 8v4.500l3 2" /></>,

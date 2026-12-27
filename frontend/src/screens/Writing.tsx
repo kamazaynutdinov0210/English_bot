@@ -5,6 +5,7 @@ import { useLang } from "../i18n/context";
 import type { Key } from "../i18n";
 import { haptic, webApp } from "../telegram/webapp";
 import { useAsync } from "../components/ui";
+import { RobotSays } from "../components/ma/art";
 import { Icon } from "../components/ma/icons";
 import { WritingFeedback } from "../components/ma/feedback";
 import { useRewards } from "../components/ma/rewards";
@@ -22,10 +23,10 @@ function typeName(t: (k: Key) => string, type: string) {
   return label === undefined ? type.replace(/_/g, " ") : label;
 }
 
-function range(task: WritingTask, unit: string) {
+function range(task: WritingTask) {
   const { recommended_word_count_min: min, recommended_word_count_max: max } = task;
   if (!min && !max) return null;
-  return `${min ?? 0}–${max ?? "∞"} ${unit}`;
+  return `${min ?? 0}–${max ?? "∞"}`;
 }
 
 function WritingHome({ nav }: { nav: Nav }) {
@@ -51,7 +52,7 @@ function WritingHome({ nav }: { nav: Nav }) {
                 <ul className="m-rows">
                   {shown.map((task) => (
                     <Row key={task.id} icon="writing" color="var(--c-writing)" title={task.title} done={tried.has(task.id)}
-                      meta={<><span>{task.cefr_level}</span><span>{typeName(t, task.task_type)}</span>{range(task, t("word_count")) && <span>{range(task, t("word_count"))}</span>}</>}
+                      meta={<><span>{task.cefr_level}</span><span>{typeName(t, task.task_type)}</span>{range(task) && <span>{range(task)} {t("word_count")}</span>}</>}
                       onClick={() => nav.go({ name: "writing", id: task.id })} />
                   ))}
                 </ul>
@@ -162,44 +163,46 @@ function Editor({ id, nav }: { id: number; nav: Nav }) {
         const min = tk.recommended_word_count_min ?? 0;
         const max = tk.recommended_word_count_max ?? 0;
         const inRange = words >= min && (!max || words <= max);
+        const goal = range(tk);
+        const robot: Key = busy ? "robot_checking" : words === 0 ? "robot_start" : max && words > max ? "robot_long" : goal && inRange ? "robot_ready" : "robot_going";
         return (
-          <>
-            <PageHead title={tk.title} onBack={nav.back} />
-            <section className="m-panel m-stack m-stack--tight">
-              <div className="m-row-flex m-wrap">
-                <Level level={tk.cefr_level} />
-                <span className="m-muted">{typeName(t, tk.task_type)}</span>
-                {tk.time_guidance_minutes ? <span className="m-row-flex m-muted" style={{ gap: 4 }}><Icon name="clock" size={14} />{fill(t("minutes_n"), { n: tk.time_guidance_minutes })}</span> : null}
-              </div>
-              <p className="m-break" style={{ fontSize: 16 }}>{tk.instruction}</p>
+          <div className="m-write">
+            <PageHead title={t("writing_practice")} onBack={nav.back} right={<Level level={tk.cefr_level} />} />
+            <section className="m-write-task">
+              <p className="m-meta">
+                <span>{tk.title}</span><span>{typeName(t, tk.task_type)}</span>
+                {tk.time_guidance_minutes ? <span className="m-row-flex" style={{ gap: 4 }}><Icon name="clock" size={14} />{fill(t("minutes_n"), { n: tk.time_guidance_minutes })}</span> : null}
+              </p>
+              <h2 className="m-break">{tk.instruction}</h2>
             </section>
 
+            {!sub && <RobotSays>{t(robot)}</RobotSays>}
             {!sub && (
-              <>
+              <div className="m-write-form">
                 <textarea className="m-input m-editor" lang="en" value={text} onChange={(e) => setText(e.target.value)} placeholder={t("write_placeholder")} disabled={busy} aria-label={t("write_placeholder")} />
                 <div className="m-meter">
                   <div className="m-grow">
                     {(min || max) ? <Bar thin value={words} max={min || max} color={inRange && words > 0 ? "var(--success)" : "var(--c-writing)"} label={t("word_count")} /> : null}
                   </div>
-                  <span className="m-num m-small" aria-live="polite">
-                    <strong className={words > 0 && inRange && (min || max) ? "m-ok" : max && words > max ? "m-warn" : ""}>{words}</strong> {range(tk, t("word_count")) ? `/ ${range(tk, t("word_count"))}` : t("word_count")}
-                  </span>
                 </div>
-                <p className="m-muted">{t("draft_saved")}</p>
-                <button className="m-btn m-btn--primary m-btn--block" disabled={busy || !text.trim()} onClick={submit}>
-                  {busy ? t("checking") : t("get_feedback")}
+                <p className="m-row-flex m-between m-wrap m-small">
+                  <span className={words > 0 && inRange && goal ? "m-ok" : max && words > max ? "m-warn" : "m-sub"} aria-live="polite">{fill(t("word_count_n"), { n: words })}{goal && ` / ${goal}`}</span>
+                  <span className="m-muted">{t("draft_saved")}</span>
+                </p>
+                <button className="m-btn m-btn--block m-btn--spark" disabled={busy || !text.trim()} onClick={submit}>
+                  <Icon name="spark" />{busy ? t("checking") : t("get_feedback")}
                 </button>
-              </>
+              </div>
             )}
             {failed && <div className="m-note m-note--bad" role="alert">{t("submit_failed")}</div>}
             {sub && (
-              <>
+              <div className="m-stack">
                 <p className="m-note m-note--ok">{t("work_saved")}</p>
                 <WritingFeedback sub={sub} previous={previous?.evaluation} />
                 <button className="m-btn" onClick={() => { setPrevious({ id: sub.submission_id, evaluation: sub.evaluation }); setSub(null); }}>{t("rewrite_compare")}</button>
-              </>
+              </div>
             )}
-          </>
+          </div>
         );
       }}</Load>
       {!task.data && <PageHead title={t("writing_title")} onBack={nav.back} />}

@@ -3,7 +3,7 @@ import { api } from "../api/client";
 import { useLang } from "../i18n/context";
 import { useAsync } from "../components/ui";
 import { Icon } from "../components/ma/icons";
-import { hue, PageHead, Row } from "../components/ma/ui";
+import { hue, PageHead, Row, Tile } from "../components/ma/ui";
 import {
   fill, isGrammarLesson, loadCourses, type ReadingMaterial, type SpeakingHistoryItem, type Submission, type VocabStats, type WritingTask,
 } from "../lib/data";
@@ -45,7 +45,7 @@ export function Learn({ nav }: { nav: Nav }) {
         {PRACTICE.map((p) => (
           <li key={p.key}>
             <button className="m-cat" style={hue(p.color)} onClick={() => nav.go(p.route)}>
-              <span className="m-tile"><Icon name={p.icon} /></span>
+              <Tile icon={p.icon} size={30} />
               <span className="m-row-text">
                 <span className="m-h2">{t(p.key)}</span>
                 <span className="m-sub m-small">{about[p.key]}</span>

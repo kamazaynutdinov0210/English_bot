@@ -6,7 +6,7 @@ import { useAsync } from "../components/ui";
 import { Icon } from "../components/ma/icons";
 import { QuestionBlock, type Question, type Result } from "../components/ma/questions";
 import { useRewards } from "../components/ma/rewards";
-import { EmptyState, Level, LevelFilter, Load, PageHead, Row, Section, Segmented } from "../components/ma/ui";
+import { CountUp, EmptyState, Level, LevelFilter, Load, PageHead, Row, Section, Segmented } from "../components/ma/ui";
 import { WordSheet } from "../components/ma/word";
 import { fill, formatDate, newKey, type ReadingAttempt, type ReadingMaterial, type VocabItem } from "../lib/data";
 import { WordChips } from "./Lesson";
@@ -163,7 +163,7 @@ function Article({ id, nav }: { id: number; nav: Nav }) {
                 <button className="m-btn m-btn--primary m-btn--block" disabled={busy || Object.keys(answers).length === 0} onClick={submit}>{t("submit")}</button>
               ) : (
                 <div className="m-panel m-stack m-stack--tight" role="status">
-                  <p className="m-row-flex m-between"><span className="m-h2">{t("quiz_result")}</span><span className="m-score m-num">{Math.round(result.percent)}%</span></p>
+                  <p className="m-row-flex m-between"><span className="m-h2">{t("quiz_result")}</span><span className="m-score"><CountUp value={Math.round(result.percent)} />%</span></p>
                   {!!result.skills_to_improve?.length && <p className="m-sub">{t("weak_skills")}: {result.skills_to_improve.map((s) => s.replace(/_/g, " ")).join(", ")}</p>}
                   <button className="m-btn" onClick={() => { setResult(null); setAnswers({}); setKey(newKey(`reading-${id}`)); }}>{t("try_again")}</button>
                 </div>

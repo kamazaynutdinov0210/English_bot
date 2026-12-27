@@ -6,7 +6,7 @@ import { haptic } from "../telegram/webapp";
 import { useAsync } from "../components/ui";
 import { Icon } from "../components/ma/icons";
 import { useRewards } from "../components/ma/rewards";
-import { Bar, EmptyState, hue, LevelFilter, Load, PageHead, Row, Section, Segmented } from "../components/ma/ui";
+import { Bar, CountUp, EmptyState, hue, LevelFilter, Load, PageHead, Row, Section, Segmented } from "../components/ma/ui";
 import { WordSheet } from "../components/ma/word";
 import { fill, playAudio, type VocabCard, type VocabDaily, type VocabItem, type VocabStats } from "../lib/data";
 import type { Nav } from "../App";
@@ -31,17 +31,17 @@ export function Vocab({ nav }: { nav: Nav }) {
 
   return (
     <div className="m-stack m-stack--loose">
-      <PageHead title={t("vocab_title")} />
+      <PageHead title={t("vocab_title")} onBack={nav.back} />
 
       <Load state={daily} rows={1} height={150}>{(d) => (
         <section className="m-hero">
           <div className="m-row-flex m-between" style={{ alignItems: "flex-end" }}>
             <div>
-              <p className="m-score m-num">{d.due_reviews}</p>
+              <p className="m-score"><CountUp value={d.due_reviews} /></p>
               <p className="m-sub">{t("words_due_today")}</p>
             </div>
             <div style={{ textAlign: "right" }}>
-              <p className="m-h2 m-num">{fill(t("n_of_m"), { n: d.new_words_done, m: d.new_words_target })}</p>
+              <p className="m-h2">{fill(t("n_of_m"), { n: d.new_words_done, m: d.new_words_target })}</p>
               <p className="m-muted">{t("new_words")}{d.pause_new_words ? ` (${t("paused")})` : ""}</p>
             </div>
           </div>

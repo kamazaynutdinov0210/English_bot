@@ -48,6 +48,14 @@ export function getInitData(): string {
   return webApp()?.initData ?? "";
 }
 
+/** Profile picture from the same signed string the server checks. Shown to the learner only. */
+export function userPhoto(): string | null {
+  try {
+    const url = (JSON.parse(new URLSearchParams(getInitData()).get("user") ?? "{}") as { photo_url?: unknown }).photo_url;
+    return typeof url === "string" && url.startsWith("https://") ? url : null;
+  } catch { return null; }
+}
+
 export function applyTelegramTheme(): void {
   const wa = webApp();
   const root = document.documentElement;
